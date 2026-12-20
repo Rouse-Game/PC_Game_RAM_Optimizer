@@ -1,0 +1,997 @@
+{
+  "original_power_plan": "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c",
+  "suspended": [
+    {
+      "pid": 1180,
+      "name": "utweb.exe",
+      "create_time": 1797718915.002161
+    },
+    {
+      "pid": 4132,
+      "name": "sqlservr.exe",
+      "create_time": 1797719015.4375744
+    },
+    {
+      "pid": 4560,
+      "name": "httpd.exe",
+      "create_time": 1797718887.0747623
+    },
+    {
+      "pid": 4672,
+      "name": "mysqld.exe",
+      "create_time": 1797718887.1132777
+    },
+    {
+      "pid": 4680,
+      "name": "mysqld.exe",
+      "create_time": 1797718887.1137261
+    },
+    {
+      "pid": 5208,
+      "name": "mysqld.exe",
+      "create_time": 1797718887.320557
+    },
+    {
+      "pid": 5724,
+      "name": "mysqld.exe",
+      "create_time": 1797718887.517975
+    },
+    {
+      "pid": 8164,
+      "name": "sqlservr.exe",
+      "create_time": 1797719011.7489843
+    },
+    {
+      "pid": 8376,
+      "name": "httpd.exe",
+      "create_time": 1797718889.4249628
+    },
+    {
+      "pid": 18572,
+      "name": "sqlservr.exe",
+      "create_time": 1797719017.2337556
+    },
+    {
+      "pid": 24148,
+      "name": "sqlservr.exe",
+      "create_time": 1797719013.5193405
+    }
+  ],
+  "deprioritized": [
+    {
+      "pid": 1188,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718916.751606
+    },
+    {
+      "pid": 2328,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718957.5762231
+    },
+    {
+      "pid": 2468,
+      "name": "chrome.exe",
+      "create_time": 1797726095.0308676
+    },
+    {
+      "pid": 2752,
+      "name": "chrome.exe",
+      "create_time": 1797736279.539469
+    },
+    {
+      "pid": 3160,
+      "name": "Code.exe",
+      "create_time": 1797729330.7649603
+    },
+    {
+      "pid": 4240,
+      "name": "chrome.exe",
+      "create_time": 1797736913.120858
+    },
+    {
+      "pid": 4256,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797732853.0831175
+    },
+    {
+      "pid": 5864,
+      "name": "chrome.exe",
+      "create_time": 1797736493.2104678
+    },
+    {
+      "pid": 6392,
+      "name": "chrome.exe",
+      "create_time": 1797726095.5214977
+    },
+    {
+      "pid": 6556,
+      "name": "chrome.exe",
+      "create_time": 1797726087.891964
+    },
+    {
+      "pid": 7392,
+      "name": "chrome.exe",
+      "create_time": 1797726087.4252377
+    },
+    {
+      "pid": 7396,
+      "name": "chrome.exe",
+      "create_time": 1797726087.881754
+    },
+    {
+      "pid": 7880,
+      "name": "chrome.exe",
+      "create_time": 1797726095.215074
+    },
+    {
+      "pid": 9960,
+      "name": "chrome.exe",
+      "create_time": 1797726087.9254427
+    },
+    {
+      "pid": 10884,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797725602.9723291
+    },
+    {
+      "pid": 11256,
+      "name": "Code.exe",
+      "create_time": 1797729331.3747635
+    },
+    {
+      "pid": 12520,
+      "name": "chrome.exe",
+      "create_time": 1797726102.5470765
+    },
+    {
+      "pid": 12600,
+      "name": "Code.exe",
+      "create_time": 1797729330.011944
+    },
+    {
+      "pid": 12700,
+      "name": "BraveCrashHandler.exe",
+      "create_time": 1797718895.1209297
+    },
+    {
+      "pid": 12732,
+      "name": "WhatsApp.Root.exe",
+      "create_time": 1797718895.169876
+    },
+    {
+      "pid": 12984,
+      "name": "Code.exe",
+      "create_time": 1797729330.7791798
+    },
+    {
+      "pid": 13192,
+      "name": "BraveCrashHandler64.exe",
+      "create_time": 1797718895.4590354
+    },
+    {
+      "pid": 14036,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718927.8529632
+    },
+    {
+      "pid": 14756,
+      "name": "Code.exe",
+      "create_time": 1797729335.0493896
+    },
+    {
+      "pid": 15088,
+      "name": "Code.exe",
+      "create_time": 1797736675.8116772
+    },
+    {
+      "pid": 15244,
+      "name": "EncoderServer.exe",
+      "create_time": 1797718899.2491007
+    },
+    {
+      "pid": 15364,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718912.50382
+    },
+    {
+      "pid": 15728,
+      "name": "chrome.exe",
+      "create_time": 1797726095.2066996
+    },
+    {
+      "pid": 15796,
+      "name": "chrome.exe",
+      "create_time": 1797736901.4090605
+    },
+    {
+      "pid": 15804,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718912.4468522
+    },
+    {
+      "pid": 16072,
+      "name": "Code.exe",
+      "create_time": 1797736701.338539
+    },
+    {
+      "pid": 16380,
+      "name": "chrome.exe",
+      "create_time": 1797726096.0511851
+    },
+    {
+      "pid": 16756,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718912.9779377
+    },
+    {
+      "pid": 16764,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718912.978494
+    },
+    {
+      "pid": 16924,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718913.0345907
+    },
+    {
+      "pid": 17140,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718913.1730113
+    },
+    {
+      "pid": 17480,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718915.439618
+    },
+    {
+      "pid": 17520,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718915.5251296
+    },
+    {
+      "pid": 17828,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718915.7316136
+    },
+    {
+      "pid": 17844,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718915.7364638
+    },
+    {
+      "pid": 17956,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718915.787241
+    },
+    {
+      "pid": 18280,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718957.5642097
+    },
+    {
+      "pid": 18436,
+      "name": "chrome.exe",
+      "create_time": 1797726087.1017063
+    },
+    {
+      "pid": 19288,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718957.6335976
+    },
+    {
+      "pid": 19400,
+      "name": "Code.exe",
+      "create_time": 1797729383.2161827
+    },
+    {
+      "pid": 19492,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718927.9091349
+    },
+    {
+      "pid": 19776,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718928.2178967
+    },
+    {
+      "pid": 19792,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718928.226717
+    },
+    {
+      "pid": 19920,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718928.2800553
+    },
+    {
+      "pid": 20116,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718928.3969417
+    },
+    {
+      "pid": 20244,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718928.5822752
+    },
+    {
+      "pid": 20624,
+      "name": "msedge.exe",
+      "create_time": 1797718937.4216945
+    },
+    {
+      "pid": 20716,
+      "name": "chrome.exe",
+      "create_time": 1797726096.6303587
+    },
+    {
+      "pid": 20868,
+      "name": "msedge.exe",
+      "create_time": 1797734015.449817
+    },
+    {
+      "pid": 21008,
+      "name": "chrome.exe",
+      "create_time": 1797736915.1717095
+    },
+    {
+      "pid": 21036,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718930.0713403
+    },
+    {
+      "pid": 21304,
+      "name": "msedge.exe",
+      "create_time": 1797718937.2531953
+    },
+    {
+      "pid": 21388,
+      "name": "msedge.exe",
+      "create_time": 1797718937.5153608
+    },
+    {
+      "pid": 21392,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718930.508715
+    },
+    {
+      "pid": 21416,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718930.5621862
+    },
+    {
+      "pid": 21476,
+      "name": "msedge.exe",
+      "create_time": 1797718937.42138
+    },
+    {
+      "pid": 21900,
+      "name": "msedge.exe",
+      "create_time": 1797718937.681678
+    },
+    {
+      "pid": 21948,
+      "name": "msedge.exe",
+      "create_time": 1797734015.4428186
+    },
+    {
+      "pid": 22328,
+      "name": "msedge.exe",
+      "create_time": 1797718936.970502
+    },
+    {
+      "pid": 22980,
+      "name": "msedge.exe",
+      "create_time": 1797718938.234461
+    },
+    {
+      "pid": 23008,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718957.2901938
+    },
+    {
+      "pid": 23684,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718957.2276385
+    },
+    {
+      "pid": 24496,
+      "name": "chrome.exe",
+      "create_time": 1797726088.1927388
+    },
+    {
+      "pid": 25740,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797718957.7467732
+    },
+    {
+      "pid": 25892,
+      "name": "Code.exe",
+      "create_time": 1797729335.1900868
+    },
+    {
+      "pid": 26108,
+      "name": "Code.exe",
+      "create_time": 1797729335.4521866
+    },
+    {
+      "pid": 26820,
+      "name": "chrome.exe",
+      "create_time": 1797736899.9728043
+    },
+    {
+      "pid": 26948,
+      "name": "Code.exe",
+      "create_time": 1797729351.6876025
+    },
+    {
+      "pid": 26992,
+      "name": "chrome.exe",
+      "create_time": 1797735604.6963148
+    },
+    {
+      "pid": 27036,
+      "name": "Code.exe",
+      "create_time": 1797729334.4335496
+    },
+    {
+      "pid": 27208,
+      "name": "Code.exe",
+      "create_time": 1797729330.653619
+    },
+    {
+      "pid": 28408,
+      "name": "Code.exe",
+      "create_time": 1797729335.416905
+    },
+    {
+      "pid": 10828,
+      "name": "chrome.exe",
+      "create_time": 1797737215.2026236
+    },
+    {
+      "pid": 15672,
+      "name": "chrome.exe",
+      "create_time": 1797737213.0227308
+    },
+    {
+      "pid": 16484,
+      "name": "chrome.exe",
+      "create_time": 1797737206.0919552
+    },
+    {
+      "pid": 17668,
+      "name": "chrome.exe",
+      "create_time": 1797737206.0817752
+    },
+    {
+      "pid": 18776,
+      "name": "chrome.exe",
+      "create_time": 1797737206.533579
+    },
+    {
+      "pid": 23780,
+      "name": "chrome.exe",
+      "create_time": 1797737070.7538624
+    },
+    {
+      "pid": 24684,
+      "name": "chrome.exe",
+      "create_time": 1797737213.1367297
+    },
+    {
+      "pid": 6900,
+      "name": "chrome.exe",
+      "create_time": 1797737460.0820816
+    },
+    {
+      "pid": 10520,
+      "name": "chrome.exe",
+      "create_time": 1797737490.510681
+    },
+    {
+      "pid": 7044,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797737823.4032545
+    },
+    {
+      "pid": 8272,
+      "name": "chrome.exe",
+      "create_time": 1797737655.6825953
+    },
+    {
+      "pid": 12524,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797737823.5445244
+    },
+    {
+      "pid": 15792,
+      "name": "msedge.exe",
+      "create_time": 1797737869.2383506
+    },
+    {
+      "pid": 17508,
+      "name": "chrome.exe",
+      "create_time": 1797737560.7202868
+    },
+    {
+      "pid": 18168,
+      "name": "chrome.exe",
+      "create_time": 1797737682.0476756
+    },
+    {
+      "pid": 18884,
+      "name": "chrome.exe",
+      "create_time": 1797737813.13575
+    },
+    {
+      "pid": 25628,
+      "name": "chrome.exe",
+      "create_time": 1797737681.7571204
+    },
+    {
+      "pid": 25936,
+      "name": "chrome.exe",
+      "create_time": 1797737681.7623231
+    },
+    {
+      "pid": 26920,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797737823.9216647
+    },
+    {
+      "pid": 27216,
+      "name": "chrome.exe",
+      "create_time": 1797737815.1823869
+    },
+    {
+      "pid": 27628,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797737823.92135
+    },
+    {
+      "pid": 28688,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797737823.945334
+    },
+    {
+      "pid": 28796,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797737824.0902565
+    },
+    {
+      "pid": 28960,
+      "name": "msedge.exe",
+      "create_time": 1797737824.253868
+    },
+    {
+      "pid": 29208,
+      "name": "msedge.exe",
+      "create_time": 1797737824.5762768
+    },
+    {
+      "pid": 29252,
+      "name": "msedge.exe",
+      "create_time": 1797737824.6702652
+    },
+    {
+      "pid": 29928,
+      "name": "msedge.exe",
+      "create_time": 1797737826.6008844
+    },
+    {
+      "pid": 14884,
+      "name": "chrome.exe",
+      "create_time": 1797737972.497763
+    },
+    {
+      "pid": 16268,
+      "name": "chrome.exe",
+      "create_time": 1797737962.5210106
+    },
+    {
+      "pid": 21328,
+      "name": "chrome.exe",
+      "create_time": 1797737972.519602
+    },
+    {
+      "pid": 28424,
+      "name": "chrome.exe",
+      "create_time": 1797738035.012897
+    },
+    {
+      "pid": 9292,
+      "name": "chrome.exe",
+      "create_time": 1797738113.0226564
+    },
+    {
+      "pid": 14540,
+      "name": "chrome.exe",
+      "create_time": 1797738114.0382695
+    },
+    {
+      "pid": 25420,
+      "name": "chrome.exe",
+      "create_time": 1797738116.1084397
+    },
+    {
+      "pid": 3980,
+      "name": "msedge.exe",
+      "create_time": 1797738967.0949888
+    },
+    {
+      "pid": 5796,
+      "name": "msedge.exe",
+      "create_time": 1797738966.1414545
+    },
+    {
+      "pid": 13292,
+      "name": "msedge.exe",
+      "create_time": 1797738965.6274614
+    },
+    {
+      "pid": 15720,
+      "name": "msedge.exe",
+      "create_time": 1797738964.9049778
+    },
+    {
+      "pid": 16064,
+      "name": "msedge.exe",
+      "create_time": 1797738977.3416665
+    },
+    {
+      "pid": 18636,
+      "name": "msedge.exe",
+      "create_time": 1797738966.5494409
+    },
+    {
+      "pid": 18812,
+      "name": "msedge.exe",
+      "create_time": 1797738972.2280111
+    },
+    {
+      "pid": 18912,
+      "name": "msedge.exe",
+      "create_time": 1797738971.3783786
+    },
+    {
+      "pid": 20888,
+      "name": "msedge.exe",
+      "create_time": 1797738966.271938
+    },
+    {
+      "pid": 21908,
+      "name": "msedge.exe",
+      "create_time": 1797738977.3697343
+    },
+    {
+      "pid": 26352,
+      "name": "chrome.exe",
+      "create_time": 1797738364.1759844
+    },
+    {
+      "pid": 26436,
+      "name": "msedge.exe",
+      "create_time": 1797738968.695269
+    },
+    {
+      "pid": 26452,
+      "name": "msedge.exe",
+      "create_time": 1797738968.6975644
+    },
+    {
+      "pid": 27016,
+      "name": "msedge.exe",
+      "create_time": 1797738968.1229084
+    },
+    {
+      "pid": 27596,
+      "name": "chrome.exe",
+      "create_time": 1797738805.155218
+    },
+    {
+      "pid": 28572,
+      "name": "msedge.exe",
+      "create_time": 1797738968.37855
+    },
+    {
+      "pid": 29156,
+      "name": "msedge.exe",
+      "create_time": 1797738968.1238189
+    },
+    {
+      "pid": 30312,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797738963.4108405
+    },
+    {
+      "pid": 30748,
+      "name": "chrome.exe",
+      "create_time": 1797738980.9768276
+    },
+    {
+      "pid": 13592,
+      "name": "msedge.exe",
+      "create_time": 1797739026.615311
+    },
+    {
+      "pid": 14124,
+      "name": "chrome.exe",
+      "create_time": 1797739013.1938777
+    },
+    {
+      "pid": 24960,
+      "name": "chrome.exe",
+      "create_time": 1797739009.9031377
+    },
+    {
+      "pid": 28956,
+      "name": "chrome.exe",
+      "create_time": 1797739013.036968
+    },
+    {
+      "pid": 31120,
+      "name": "chrome.exe",
+      "create_time": 1797739011.1775568
+    },
+    {
+      "pid": 31384,
+      "name": "chrome.exe",
+      "create_time": 1797739015.539784
+    },
+    {
+      "pid": 31396,
+      "name": "chrome.exe",
+      "create_time": 1797739015.2913797
+    },
+    {
+      "pid": 31452,
+      "name": "chrome.exe",
+      "create_time": 1797739015.8529387
+    },
+    {
+      "pid": 14392,
+      "name": "chrome.exe",
+      "create_time": 1797739121.1139967
+    },
+    {
+      "pid": 14448,
+      "name": "chrome.exe",
+      "create_time": 1797739101.1629481
+    },
+    {
+      "pid": 21964,
+      "name": "msedge.exe",
+      "create_time": 1797739091.360299
+    },
+    {
+      "pid": 29648,
+      "name": "chrome.exe",
+      "create_time": 1797739121.5692863
+    },
+    {
+      "pid": 31084,
+      "name": "chrome.exe",
+      "create_time": 1797739121.1256738
+    },
+    {
+      "pid": 9832,
+      "name": "chrome.exe",
+      "create_time": 1797739179.1496956
+    },
+    {
+      "pid": 13828,
+      "name": "chrome.exe",
+      "create_time": 1797739179.1198516
+    },
+    {
+      "pid": 21568,
+      "name": "chrome.exe",
+      "create_time": 1797739179.6262789
+    },
+    {
+      "pid": 29076,
+      "name": "chrome.exe",
+      "create_time": 1797739162.8453965
+    },
+    {
+      "pid": 15424,
+      "name": "chrome.exe",
+      "create_time": 1797739503.406718
+    },
+    {
+      "pid": 20704,
+      "name": "chrome.exe",
+      "create_time": 1797739501.7397003
+    },
+    {
+      "pid": 25412,
+      "name": "chrome.exe",
+      "create_time": 1797739309.8944595
+    },
+    {
+      "pid": 25988,
+      "name": "chrome.exe",
+      "create_time": 1797739323.0621989
+    },
+    {
+      "pid": 31644,
+      "name": "chrome.exe",
+      "create_time": 1797739502.953648
+    },
+    {
+      "pid": 2772,
+      "name": "msedge.exe",
+      "create_time": 1797740355.350957
+    },
+    {
+      "pid": 3116,
+      "name": "msedge.exe",
+      "create_time": 1797740397.2185733
+    },
+    {
+      "pid": 3836,
+      "name": "chrome.exe",
+      "create_time": 1797740416.421327
+    },
+    {
+      "pid": 4692,
+      "name": "chrome.exe",
+      "create_time": 1797739848.8278399
+    },
+    {
+      "pid": 4900,
+      "name": "msedge.exe",
+      "create_time": 1797740369.707912
+    },
+    {
+      "pid": 5316,
+      "name": "msedge.exe",
+      "create_time": 1797740396.364902
+    },
+    {
+      "pid": 12560,
+      "name": "msedge.exe",
+      "create_time": 1797740424.1091955
+    },
+    {
+      "pid": 13480,
+      "name": "msedge.exe",
+      "create_time": 1797740371.5314872
+    },
+    {
+      "pid": 14072,
+      "name": "chrome.exe",
+      "create_time": 1797740215.4114487
+    },
+    {
+      "pid": 17632,
+      "name": "msedge.exe",
+      "create_time": 1797740359.1935341
+    },
+    {
+      "pid": 21016,
+      "name": "msedge.exe",
+      "create_time": 1797740375.6112351
+    },
+    {
+      "pid": 21412,
+      "name": "msedge.exe",
+      "create_time": 1797740356.7621064
+    },
+    {
+      "pid": 21508,
+      "name": "chrome.exe",
+      "create_time": 1797739594.1831517
+    },
+    {
+      "pid": 21808,
+      "name": "msedge.exe",
+      "create_time": 1797740403.8163044
+    },
+    {
+      "pid": 23180,
+      "name": "msedge.exe",
+      "create_time": 1797740359.8660724
+    },
+    {
+      "pid": 26716,
+      "name": "chrome.exe",
+      "create_time": 1797740389.9003313
+    },
+    {
+      "pid": 26836,
+      "name": "chrome.exe",
+      "create_time": 1797739848.5720716
+    },
+    {
+      "pid": 29268,
+      "name": "msedgewebview2.exe",
+      "create_time": 1797740324.521397
+    },
+    {
+      "pid": 30012,
+      "name": "msedge.exe",
+      "create_time": 1797740359.1985795
+    },
+    {
+      "pid": 31212,
+      "name": "chrome.exe",
+      "create_time": 1797740456.4215603
+    },
+    {
+      "pid": 10264,
+      "name": "chrome.exe",
+      "create_time": 1797740704.197516
+    },
+    {
+      "pid": 18880,
+      "name": "chrome.exe",
+      "create_time": 1797740730.6616824
+    },
+    {
+      "pid": 29948,
+      "name": "chrome.exe",
+      "create_time": 1797740516.5292127
+    },
+    {
+      "pid": 30812,
+      "name": "msedge.exe",
+      "create_time": 1797740494.4149897
+    },
+    {
+      "pid": 31264,
+      "name": "chrome.exe",
+      "create_time": 1797740749.9024193
+    },
+    {
+      "pid": 21428,
+      "name": "chrome.exe",
+      "create_time": 1797740785.8566825
+    },
+    {
+      "pid": 3184,
+      "name": "msedge.exe",
+      "create_time": 1797740964.6590226
+    },
+    {
+      "pid": 14676,
+      "name": "chrome.exe",
+      "create_time": 1797741060.3719313
+    },
+    {
+      "pid": 16280,
+      "name": "chrome.exe",
+      "create_time": 1797741004.189993
+    },
+    {
+      "pid": 29232,
+      "name": "chrome.exe",
+      "create_time": 1797741028.105994
+    },
+    {
+      "pid": 20748,
+      "name": "chrome.exe",
+      "create_time": 1797741113.2159529
+    },
+    {
+      "pid": 27940,
+      "name": "chrome.exe",
+      "create_time": 1797741089.5606189
+    },
+    {
+      "pid": 29672,
+      "name": "chrome.exe",
+      "create_time": 1797741089.1088662
+    },
+    {
+      "pid": 30292,
+      "name": "chrome.exe",
+      "create_time": 1797741115.33454
+    },
+    {
+      "pid": 30880,
+      "name": "chrome.exe",
+      "create_time": 1797741089.1290488
+    }
+  ]
+}

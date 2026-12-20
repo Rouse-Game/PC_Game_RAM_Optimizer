@@ -1,0 +1,66 @@
+{
+  "18446744071562067970|SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile|NetworkThrottlingIndex": {
+    "root": 18446744071562067970,
+    "subkey": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+    "name": "NetworkThrottlingIndex",
+    "exists": true,
+    "value": 4294967295,
+    "type": 4
+  },
+  "18446744071562067970|SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile|SystemResponsiveness": {
+    "root": 18446744071562067970,
+    "subkey": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+    "name": "SystemResponsiveness",
+    "exists": true,
+    "value": 10,
+    "type": 4
+  },
+  "18446744071562067970|SYSTEM\\CurrentControlSet\\Control\\PriorityControl|Win32PrioritySeparation": {
+    "root": 18446744071562067970,
+    "subkey": "SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+    "name": "Win32PrioritySeparation",
+    "exists": true,
+    "value": 38,
+    "type": 4
+  },
+  "18446744071562067970|SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management|DisablePagingExecutive": {
+    "root": 18446744071562067970,
+    "subkey": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+    "name": "DisablePagingExecutive",
+    "exists": true,
+    "value": 1,
+    "type": 4
+  },
+  "18446744071562067970|SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management|LargeSystemCache": {
+    "root": 18446744071562067970,
+    "subkey": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+    "name": "LargeSystemCache",
+    "exists": true,
+    "value": 0,
+    "type": 4
+  },
+  "18446744071562067970|SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\{d55eac3f-8f01-4cf5-8e60-ad2ec3229653}|TcpAckFrequency": {
+    "root": 18446744071562067970,
+    "subkey": "SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\{d55eac3f-8f01-4cf5-8e60-ad2ec3229653}",
+    "name": "TcpAckFrequency",
+    "exists": true,
+    "value": 1,
+    "type": 4
+  },
+  "18446744071562067970|SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\{d55eac3f-8f01-4cf5-8e60-ad2ec3229653}|TCPNoDelay": {
+    "root": 18446744071562067970,
+    "subkey": "SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\{d55eac3f-8f01-4cf5-8e60-ad2ec3229653}",
+    "name": "TCPNoDelay",
+    "exists": true,
+    "value": 1,
+    "type": 4
+  },
+  "18446744071562067970|SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\{d55eac3f-8f01-4cf5-8e60-ad2ec3229653}|TcpDelAckTicks": {
+    "root": 18446744071562067970,
+    "subkey": "SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\{d55eac3f-8f01-4cf5-8e60-ad2ec3229653}",
+    "name": "TcpDelAckTicks",
+    "exists": true,
+    "value": 0,
+    "type": 4
+  }
+}

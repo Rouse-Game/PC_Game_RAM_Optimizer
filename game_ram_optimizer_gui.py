@@ -1,9 +1,9 @@
 r"""
-PC Game & RAM Optimizer v7.0 — Universal (Cualquier PC / Juego nativo + Emuladores)
+PC Game & RAM Optimizer v8.0 — Universal (Monitor de juego activo + Cierre Total real)
 Guarda como: game_ram_optimizer_gui.py
 
 Compilar:
-  & ".\.venv\Scripts\python.exe" -m PyInstaller --onefile --uac-admin --windowed --name PC_Game_RAM_Optimizer_v7 game_ram_optimizer_gui.py
+  & ".\.venv\Scripts\python.exe" -m PyInstaller --onefile --uac-admin --windowed --name PC_Game_RAM_Optimizer_v8 game_ram_optimizer_gui.py
 """
 import ctypes
 from ctypes import wintypes
@@ -120,40 +120,43 @@ ntdll.NtSetSystemInformation.argtypes = [
 ntdll.NtSetSystemInformation.restype = ctypes.c_ulong
 
 # ---------------------------------------------------------------------------
-# Normalización de nombres (ignora espacios, guiones, puntos)
+# Normalización de nombres
 # ---------------------------------------------------------------------------
 def norm_text(s: str) -> str:
     return re.sub(r"[\s_.-]+", "", (s or "").lower())
 
 
 # ---------------------------------------------------------------------------
-# Patrones de emuladores (normalizados)
+# Familias de emuladores (frontends + VMs reales)
 # ---------------------------------------------------------------------------
-EMULATOR_PATTERNS_RAW = {
-    "GameLoop / CODM": ["glaxbox", "gameloopemulator", "aow_exe"],
-    "BlueStacks": ["hd-player", "bluestacks"],
-    "LDPlayer": ["dnplayer", "ldvboxheadless", "ld9boxheadless"],
-    "MuMu Player": [
-        "mumu android device",
-        "mumuandroiddevice",
-        "mumuvmheadless",
-        "mumu vm headless",
-        "mumunxdevice",
-    ],
-}
-EMULATOR_NORM = {
-    k: [norm_text(x) for x in v] for k, v in EMULATOR_PATTERNS_RAW.items()
+EMULATOR_FAMILIES = {
+    "GameLoop / CODM": {
+        "frontend": [norm_text(x) for x in ["gameloop.exe", "gamelooplauncher.exe", "gameloopemulator.exe"]],
+        "vm": [norm_text(x) for x in ["glaxbox", "gameloopemulator", "aow_exe", "hd-player"]],
+        "helpers": [norm_text(x) for x in ["gameloopdldsvr.exe", "gameloopassistant.exe", "gameloopvfs.exe", "gameloopservice.exe"]],
+        "path_hints": ["gameloop", "tencent"],
+    },
+    "MuMu Player": {
+        "frontend": [norm_text(x) for x in ["mumuplayer.exe", "mumuplayerremotebackend.exe", "mumunxmain.exe", "mumulauncher.exe"]],
+        "vm": [norm_text(x) for x in ["mumuandroiddevice", "mumuvmheadless", "mumunxdevice", "mumu vm headless"]],
+        "helpers": [norm_text(x) for x in ["mumuassist.exe", "mumuplayerremotebackend.exe"]],
+        "path_hints": ["mumu", "netease"],
+    },
+    "BlueStacks": {
+        "frontend": [norm_text(x) for x in ["bluestacks.exe", "bstk.exe", "bluestacksfrontend.exe"]],
+        "vm": [norm_text(x) for x in ["hd-player.exe", "bstksvc.exe", "bluestacksnetworking"]],
+        "helpers": [norm_text(x) for x in ["bstknotification.exe", "bluestacksnetworking.exe"]],
+        "path_hints": ["bluestacks", "bstk"],
+    },
+    "LDPlayer": {
+        "frontend": [norm_text(x) for x in ["dnplayer.exe", "ldconsole.exe", "ldmultiplayer.exe"]],
+        "vm": [norm_text(x) for x in ["dnplayer.exe", "ldvboxheadless.exe", "ld9boxheadless.exe"]],
+        "helpers": [norm_text(x) for x in ["ldconsole.exe", "ldmultiplayer.exe", "dnplayer.exe"]],
+        "path_hints": ["ldplayer", "leidian", "dnplayer"],
+    },
 }
 
-EMULATOR_EXCLUDE_NORM = [
-    norm_text(x) for x in [
-        "remotebackend", "launcher", "service", "assistant",
-        "updater", "helper", "reporter", "crash",
-        "bstksvc", "mumuplayer.exe", "gameloop.exe",
-    ]
-]
-
-# Núcleo exacto de Windows (se normaliza)
+# Procesos críticos de Windows (exactos, normalizados)
 CORE_EXACT_RAW = [
     "system", "system idle process", "registry", "memory compression",
     "secure system", "smss.exe", "csrss.exe", "wininit.exe", "services.exe",
@@ -167,13 +170,13 @@ CORE_EXACT_RAW = [
 ]
 CORE_EXACT = {norm_text(x) for x in CORE_EXACT_RAW}
 
-# Drivers / audio / GPU host / seguridad base (normalizados)
+# Drivers / audio / GPU / input / seguridad base (normalizados)
 DRIVER_EXACT_RAW = [
-    "amdrsserv.exe", "atiesrxx.exe", "ati2evxx.exe", "amdow.exe",
-    "amdexternal events client module.exe",
+    "amdrsserv.exe", "radeonsoftware.exe", "atiesrxx.exe", "ati2evxx.exe",
+    "amdow.exe", "amdexternal events client module.exe",
     "rtkauduservice64.exe", "rtkbtmaniconnect.exe", "realtek",
     "nvcontainer.exe", "nvdisplay.container.exe", "nvidia",
-    "igfx", "intelcp",
+    "igfx", "intelcp", "amdkmdag",
     "msmpeng.exe", "nissrv.exe", "securityhealthservice.exe",
     "securityhealthsystray.exe", "audiodg.exe",
     "gameinputsvc.exe", "gameinput host service.exe",
@@ -190,64 +193,86 @@ ANTICHEAT_NORM = [
     ]
 ]
 
-# Procesos de Windows que SÍ se pueden cerrar para liberar RAM (Búsqueda/Widgets/GameBar)
+# Procesos de sistema que SÍ se deben cerrar (Búsqueda/Widgets/GameBar)
 KILL_SYSTEM_BG_NORM = [
     norm_text(x) for x in [
         "searchhost.exe", "searchapp.exe", "searchprotocolhost.exe",
         "searchfilterhost.exe", "widgets.exe", "widgetservice.exe",
-        "gamebar.exe", "xboxgamebarwidgets.exe", "gamebarftserver.exe",
-        "microsoft.photos.exe", "yourphone.exe", "phoneexperiencehost.exe",
+        "widgetsapp.exe", "gamebar.exe", "xboxgamebarwidgets.exe",
+        "gamebarftserver.exe", "yourphone.exe", "phoneexperiencehost.exe",
         "cortana.exe", "peopleexperiencehost.exe",
     ]
 ]
 
-# Bloatware / apps de usuario que siempre se intentan cerrar en Modo Extremo
+# Apps de usuario/fondo que siempre se intentan cerrar
 KILL_APP_NORM = [
     norm_text(x) for x in [
-        # Navegadores
         "chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe",
-        "vivaldi.exe", "msedgewebview2.exe",
-        # Editores / desarrollo
+        "vivaldi.exe", "msedgewebview2.exe", "webview2",
         "code.exe", "devenv.exe", "pycharm", "idea64", "webstorm",
         "figma agent", "node.exe", "java.exe", "npm", "git",
-        # Comunicación / multimedia
         "teams.exe", "ms-teams.exe", "discord.exe", "telegram.exe",
         "whatsapp.exe", "slack.exe", "zoom.exe", "skype.exe",
         "spotify.exe", "spotify widget", "vlc.exe", "obs64.exe", "obs32.exe",
-        # Lanzadores / clientes de juego
         "epicgameslauncher", "epicwebhelper", "steam.exe", "steamwebhelper",
         "riotclient", "battle.net", "galaxyclient", "origin.exe",
         "eadesktop", "eabackgroundservice", "ubisoftconnect", "upc.exe",
         "xbox.exe", "xboxpcapp", "gamingservices", "xboxapp",
-        # Torrents / DBs / servidores / contenedores
         "utorrent", "utweb", "qbittorrent", "bittorrent",
         "sqlservr.exe", "sqltelemetry", "sql server telemetry",
         "mysqld.exe", "httpd.exe", "apache",
         "docker.exe", "dockerd.exe", "com.docker.backend", "vpnkit",
-        # Sincronización / overlays / utilidades
         "onedrive.exe", "microsoft onedrive sync", "filecoauth.exe",
         "dropbox.exe", "googledrivefs",
         "msiafterburner", "rtss", "rivatuner",
-        "pnkbstra", "pnkbstrb",
         "googleupdate", "googleupdater", "edgeupdate", "microsoftedgeupdate",
-        # 360 / seguridad de terceros (si bloquea, se registra)
         "360tray.exe", "360sd.exe", "360rp.exe", "zhudongfangyu.exe",
         "qhactive", "qhsafetray",
-        # Backends de emuladores que no sean el objetivo
         "mumuplayerremotebackend", "gameloopdldsvr.exe",
         "gameloopassistant.exe", "gameloopvfs.exe", "gameloopservice.exe",
-        # Widgets / WebView2 / otros
-        "widgets.exe", "widgetservice.exe",
+        "mumuplayer.exe", "gameloop.exe",
     ]
 ]
 
-# Servicios pesados que se detienen temporalmente (se comprueba si existen)
-SERVICES_TO_STOP = ["SysMain", "WSearch", "DiagTrack", "MapsBroker", "RetailDemo", "Fax"]
+# Apps que no deben considerarse "juego" en primer plano
+NON_GAME_FOREGROUND_NORM = [
+    norm_text(x) for x in [
+        "explorer.exe", "taskmgr.exe", "systemsettings.exe", "calculatorapp.exe",
+        "notepad.exe", "snippingtool.exe", "searchhost.exe",
+        "startmenuexperiencehost.exe", "shellexperiencehost.exe",
+        "applicationframehost.exe", "textinputhost.exe",
+        "chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe",
+        "vivaldi.exe", "msedgewebview2.exe",
+        "code.exe", "devenv.exe", "pycharm", "idea64", "webstorm",
+        "powershell.exe", "pwsh.exe", "windowsterminal.exe", "cmd.exe", "conhost.exe",
+        "teams.exe", "ms-teams.exe", "discord.exe", "telegram.exe",
+        "whatsapp.exe", "slack.exe", "zoom.exe", "skype.exe",
+        "spotify.exe", "vlc.exe", "obs64.exe", "obs32.exe",
+        "steam.exe", "steamwebhelper.exe", "epicgameslauncher.exe",
+        "epicwebhelper.exe", "riotclient.exe", "riotclientux.exe",
+        "battle.net.exe", "galaxyclient.exe", "origin.exe", "eadesktop.exe",
+        "ubisoftconnect.exe", "upc.exe", "xbox.exe", "xboxpcapp.exe",
+        "msiafterburner.exe", "rtss.exe", "regedit.exe", "mmc.exe", "control.exe",
+        "pcgameramoptimizer", "python.exe", "pythonw.exe",
+    ]
+]
 
-HIGH_PERF_ALIAS = "SCHEME_MIN"  # Funciona en cualquier idioma de Windows
+# Lanzadores que sí deben protegerse si el juego objetivo depende de ellos
+LAUNCHER_PROTECT_RULES = [
+    (["steamapps", "\\steam\\"], ["steam.exe", "steamwebhelper.exe", "gameoverlayui.exe"]),
+    (["epic games"], ["epicgameslauncher.exe", "epicwebhelper.exe"]),
+    (["riot games"], ["riotclientservices.exe", "riotclientux.exe"]),
+    (["ea games", "origin games"], ["origin.exe", "eadesktop.exe", "eabackgroundservice.exe"]),
+    (["ubisoft"], ["ubisoftconnect.exe", "upc.exe"]),
+    (["gog galaxy"], ["galaxyclient.exe"]),
+    (["xboxgames"], ["xbox.exe", "gamingservices.exe", "gameinputsvc.exe", "gameinput host service.exe"]),
+    (["battlenet", "blizzard"], ["battle.net.exe", "agent.exe"]),
+]
+
+SERVICES_TO_STOP = ["SysMain", "WSearch", "DiagTrack", "MapsBroker", "RetailDemo", "Fax"]
+HIGH_PERF_ALIAS = "SCHEME_MIN"
 CREATE_NO_WINDOW = 0x08000000
 
-# Nombres de prioridad para mostrar en UI (sin depender de psutil.PRIORITY_CLASS_MAP)
 PRIORITY_CLASS_NAMES = {
     0x00000040: "IDLE",
     0x00004000: "BELOW_NORMAL",
@@ -265,8 +290,15 @@ def is_admin() -> bool:
         return False
 
 
-def run_cmd(cmd: str):
-    return subprocess.run(cmd, shell=True, capture_output=True, text=True, creationflags=CREATE_NO_WINDOW)
+def run_cmd(cmd: str, timeout=5):
+    try:
+        return subprocess.run(
+            cmd, shell=True, capture_output=True, text=True,
+            creationflags=CREATE_NO_WINDOW, timeout=timeout
+        )
+    except Exception as e:
+        class R: returncode = 1; stdout = ""; stderr = str(e)
+        return R()
 
 
 def matches(name: str, norm_patterns) -> bool:
@@ -289,8 +321,41 @@ def save_json(path: Path, data):
         json.dump(data, f, indent=2, ensure_ascii=False)
 
 
+def pid_alive(pid: int) -> bool:
+    try:
+        return psutil.pid_exists(pid)
+    except Exception:
+        return False
+
+
+def get_self_family_pids() -> set[int]:
+    pids = {os.getpid()}
+    try:
+        me = psutil.Process(os.getpid())
+        for pp in me.parents():
+            pids.add(pp.pid)
+        for cc in me.children(recursive=True):
+            pids.add(cc.pid)
+    except Exception:
+        pass
+    return pids
+
+
+def is_self_name(name: str) -> bool:
+    n = norm_text(name)
+    return n.startswith("pcgameramoptimizer") or n in ("python.exe", "pythonw.exe")
+
+
+def is_self_window_pid(pid: int) -> bool:
+    try:
+        p = psutil.Process(pid)
+        return is_self_name(p.name())
+    except Exception:
+        return False
+
+
 # ---------------------------------------------------------------------------
-# Info de hardware (genérica para cualquier PC)
+# Hardware info (cualquier PC)
 # ---------------------------------------------------------------------------
 def get_gpu_name() -> str:
     try:
@@ -313,7 +378,7 @@ def get_gpu_name() -> str:
 
 
 # ---------------------------------------------------------------------------
-# Detección de ventanas y juego activo
+# Ventanas / proceso en primer plano
 # ---------------------------------------------------------------------------
 def enum_visible_windows():
     result = []
@@ -358,10 +423,10 @@ def enum_visible_windows():
     return result
 
 
-def get_foreground_info():
+def get_foreground_details():
     hwnd = user32.GetForegroundWindow()
     if not hwnd:
-        return None, ""
+        return None, "", "", ""
     pid = wintypes.DWORD()
     user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
     length = user32.GetWindowTextLengthW(hwnd)
@@ -370,84 +435,129 @@ def get_foreground_info():
         buf = ctypes.create_unicode_buffer(length + 1)
         user32.GetWindowTextW(hwnd, buf, length + 1)
         title = buf.value.strip()
-    return (pid.value if pid.value else None), title
+    pid_val = pid.value if pid.value else None
+    if not pid_val:
+        return None, "", "", title
+    try:
+        p = psutil.Process(pid_val)
+        return pid_val, p.name(), p.exe(), title
+    except Exception:
+        return pid_val, "", "", title
 
 
-def is_emulator_name(name: str) -> bool:
-    if matches(name, EMULATOR_EXCLUDE_NORM):
-        return False
-    return any(matches(name, pats) for pats in EMULATOR_NORM.values())
+# ---------------------------------------------------------------------------
+# Resolución de objetivo (juego/emulador)
+# ---------------------------------------------------------------------------
+def build_target(pid, name, exe, kind, title="", cpu=0.0, mem_mb=0.0):
+    return {
+        "pid": pid, "name": name, "exe": exe or "", "kind": kind,
+        "title": title or "", "cpu": cpu, "mem_mb": mem_mb,
+    }
 
 
-def detect_active_target(manual_exe=None):
+def find_best_emulator_vm(family_name: str):
+    fam = EMULATOR_FAMILIES.get(family_name)
+    if not fam:
+        return None
+    candidates = []
+    for p in psutil.process_iter(["pid", "name", "exe", "memory_info", "cpu_percent"]):
+        try:
+            pid = p.info["pid"]
+            name = p.info["name"] or ""
+            exe = p.info["exe"] or ""
+            n_name = norm_text(name)
+            # ¿Coincide con VM o frontend/helper de esta familia?
+            if not (matches(name, fam["vm"]) or matches(name, fam["frontend"])):
+                continue
+            # Si es un backend/helper y no es la VM principal, ignorar si hay VM
+            mem = (p.info["memory_info"].rss if p.info["memory_info"] else 0) / 1024**2
+            cpu = p.info["cpu_percent"] or 0.0
+            if mem < 50 and cpu < 2:
+                continue
+            score = mem + cpu * 20.0
+            # Bonus si el exe está en la carpeta de la familia
+            low_exe = exe.lower()
+            if any(h in low_exe for h in fam["path_hints"]):
+                score += 100.0
+            # Bonus si coincide con VM real
+            if matches(name, fam["vm"]):
+                score += 80.0
+            candidates.append((score, pid, name, exe, cpu, mem))
+        except Exception:
+            continue
+    if not candidates:
+        return None
+    candidates.sort(reverse=True)
+    _, pid, name, exe, cpu, mem = candidates[0]
+    return build_target(pid, name, exe, f"Emulador ({family_name})", "", cpu, mem)
+
+
+def resolve_target_from_foreground(pid, name, exe, title):
+    if not pid or not name:
+        return None
+    n_name = norm_text(name)
+
+    # 1. ¿Emulador frontend o VM?
+    for fam_name, fam in EMULATOR_FAMILIES.items():
+        if any(p in n_name for p in fam["frontend"]) or any(p in n_name for p in fam["vm"]):
+            vm = find_best_emulator_vm(fam_name)
+            if vm:
+                return vm
+            mem = 0.0
+            try:
+                mem = psutil.Process(pid).memory_info().rss / 1024**2
+            except Exception:
+                pass
+            return build_target(pid, name, exe, f"Emulador ({fam_name} - Frontend)", title, 0.0, mem)
+
+    # 2. ¿Juego nativo?
+    if any(ng in n_name for ng in NON_GAME_FOREGROUND_NORM):
+        return None
+    if n_name in CORE_EXACT or n_name in DRIVER_EXACT or matches(name, ANTICHEAT_NORM):
+        return None
+
+    # Cualquier otra ventana en primer plano con título se considera juego nativo
+    mem = 0.0
+    try:
+        mem = psutil.Process(pid).memory_info().rss / 1024**2
+    except Exception:
+        pass
+    return build_target(pid, name, exe, "Juego nativo", title, 0.0, mem)
+
+
+def fallback_scan_game():
     """
-    Devuelve dict {name, exe, pid, kind, title, mem_mb, cpu, source} o None.
-    Prioriza:
-      1. Manual seleccionado (si está vivo)
-      2. Juego nativo activo (ventana grande/primer plano/ruta de juego/CPU+RAM)
-      3. Emulador con VM activa (CPU alta o primer plano)
-      4. Emulador en segundo plano (solo si no hay juego nativo activo)
+    Cuando no hay juego en primer plano reciente:
+      1. Busca ventanas grandes visibles no minimizadas de juegos nativos.
+      2. Busca juegos nativos con CPU/RAM alta y pistas de ruta.
+      3. Solo si no hay juego nativo, busca emulador activo (VM con CPU/RAM).
     """
     my_pid = os.getpid()
-
-    # 1. Manual
-    if manual_exe and os.path.exists(manual_exe):
-        base = os.path.basename(manual_exe).lower()
-        for p in psutil.process_iter(["pid", "name", "exe", "memory_info", "cpu_percent"]):
-            try:
-                if (p.info["exe"] or "").lower() == manual_exe.lower() or (p.info["name"] or "").lower() == base:
-                    mem = (p.info["memory_info"].rss if p.info["memory_info"] else 0) / 1024**2
-                    return {
-                        "name": p.info["name"], "exe": p.info["exe"], "pid": p.info["pid"],
-                        "kind": "Manual", "title": "", "cpu": p.info["cpu_percent"] or 0.0,
-                        "mem_mb": mem, "source": "manual",
-                    }
-            except Exception:
-                continue
-
     windows = enum_visible_windows()
-    fg_pid, fg_title = get_foreground_info()
-    sw = user32.GetSystemMetrics(0) or 1920
-    sh = user32.GetSystemMetrics(1) or 1080
-
-    # Mapa pid -> mejor ventana
     win_by_pid = {}
     for w in windows:
+        if w["minimized"] or not w["large"]:
+            continue
         prev = win_by_pid.get(w["pid"])
-        if prev is None or (w["large"] and not prev["large"]) or (len(w["title"]) > len(prev["title"])):
+        if prev is None or len(w["title"]) > len(prev["title"]):
             win_by_pid[w["pid"]] = w
-
-    # 2. Evaluar juego nativo y emuladores
-    native_candidates = []
-    emu_candidates = []
 
     game_path_hints = [
         "steamapps", "epic games", "riot games", "gog galaxy", "ubisoft",
         "ea games", "origin games", "xboxgames", "minecraft", "roblox",
-        "battlenet", "blizzard", "call of duty", "cod", "valorant",
-        "fortnite", "apex", "cs2", "counter-strike", "dota", "league of legends",
-        "gta", "cyberpunk", "witcher", "elden ring", "rockstar", "bethesda",
-        "hoyoverse", "mihoyo", "genshin", "starrail", "wuthering",
+        "battlenet", "blizzard", "call of duty", "valorant", "fortnite",
+        "apex", "cs2", "counter-strike", "dota", "league of legends",
+        "gta", "cyberpunk", "witcher", "elden ring", "rockstar",
+        "bethesda", "hoyoverse", "mihoyo", "genshin", "wuthering",
         "\\games\\", "\\game\\",
     ]
     game_exe_hints = [
         "shipping", "win64", "win32", "dx11", "dx12", "vulkan",
         "game.exe", "gameclient", "client-win64", "unityplayer",
     ]
-    non_game_names_norm = [
-        norm_text(x) for x in [
-            "explorer.exe", "chrome.exe", "msedge.exe", "firefox.exe",
-            "code.exe", "devenv.exe", "teams.exe", "ms-teams.exe",
-            "discord.exe", "telegram.exe", "whatsapp.exe", "slack.exe",
-            "spotify.exe", "vlc.exe", "obs64.exe", "taskmgr.exe",
-            "powershell.exe", "pwsh.exe", "windowsterminal.exe", "cmd.exe",
-            "mumuplayerremotebackend", "gameloop.exe", "gamelooplauncher",
-            "optimizer", "pcgameramoptimizer", "systemsettings", "snippingtool",
-            "searchhost", "widgets", "widgetservice", "msedgewebview2",
-            "epicgameslauncher", "steam.exe", "steamwebhelper",
-            "riotclient", "battle.net", "xbox.exe",
-        ]
-    ]
+
+    native = []
+    emus = []
 
     for p in psutil.process_iter(["pid", "name", "exe", "memory_info", "cpu_percent"]):
         try:
@@ -456,138 +566,180 @@ def detect_active_target(manual_exe=None):
                 continue
             name = p.info["name"] or ""
             exe = p.info["exe"] or ""
-            low_name = name.lower()
-            low_exe = exe.lower()
             n_name = norm_text(name)
+            low_exe = exe.lower()
+            low_name = name.lower()
             mem = (p.info["memory_info"].rss if p.info["memory_info"] else 0) / 1024**2
             cpu = p.info["cpu_percent"] or 0.0
 
-            if n_name in CORE_EXACT or n_name in DRIVER_EXACT:
+            if n_name in CORE_EXACT or n_name in DRIVER_EXACT or matches(name, ANTICHEAT_NORM):
                 continue
-            if matches(name, ANTICHEAT_NORM):
-                continue
-            if any(ng in n_name for ng in non_game_names_norm):
+            if any(ng in n_name for ng in NON_GAME_FOREGROUND_NORM):
                 continue
 
-            w = win_by_pid.get(pid)
-            is_fg = (pid == fg_pid)
-            has_win = w is not None
-            large = bool(w and w["large"])
-            minimized = bool(w and w["minimized"])
-
-            # ¿Es emulador?
-            emu_kind = None
-            if not matches(name, EMULATOR_EXCLUDE_NORM):
-                for kind, pats in EMULATOR_NORM.items():
-                    if matches(name, pats):
-                        emu_kind = kind
-                        break
-
-            if emu_kind:
-                # VM real requiere algo de RAM o CPU
-                if mem < 60 and cpu < 2:
-                    continue
-                score = 15.0
-                if mem >= 400:
-                    score += 10
-                if mem >= 1000:
-                    score += 15
-                if cpu > 3:
-                    score += 10
-                if cpu > 10:
-                    score += 20
-                if cpu > 20:
-                    score += 25
-                if is_fg:
-                    score += 35
-                if large:
-                    score += 20
-                # La ventana del emulador puede pertenecer al frontend (GameLoop.exe / MuMuPlayer.exe)
-                # Si el frontend está en primer plano, dar bonus
-                if fg_pid and fg_pid != pid:
-                    try:
-                        fg_name = psutil.Process(fg_pid).name()
-                        if matches(fg_name, pats):
-                            score += 30
-                    except Exception:
-                        pass
-                emu_candidates.append({
-                    "name": name, "exe": exe, "pid": pid, "kind": f"Emulador ({emu_kind})",
-                    "title": w["title"] if w else "", "cpu": cpu, "mem_mb": mem,
-                    "source": "emulator", "_score": score,
-                })
+            # Emulador
+            emu_fam = None
+            for fam_name, fam in EMULATOR_FAMILIES.items():
+                if matches(name, fam["vm"]):
+                    emu_fam = fam_name
+                    break
+            if emu_fam:
+                if mem >= 100 or cpu > 3:
+                    score = mem + cpu * 20.0
+                    if any(h in low_exe for h in EMULATOR_FAMILIES[emu_fam]["path_hints"]):
+                        score += 50
+                    emus.append((score, pid, name, exe, cpu, mem, emu_fam))
                 continue
 
             # Juego nativo
-            if mem < 150 and cpu < 2 and not (has_win and large):
-                continue
+            w = win_by_pid.get(pid)
             score = 0.0
-            if has_win:
-                if large:
-                    score += 25
-                if is_fg:
-                    score += 30
-                if not minimized:
-                    score += 5
+            if w:
+                score += 60  # ventana grande visible
                 if w["title"]:
-                    score += 2
+                    score += 5
             if any(h in low_exe for h in game_path_hints):
-                score += 30
+                score += 50
             if any(h in low_name for h in game_exe_hints):
-                score += 20
-            if mem > 250:
+                score += 30
+            if mem > 300:
                 score += 10
-            if mem > 800:
-                score += 15
-            if mem > 2000:
+            if mem > 1000:
                 score += 20
-            if cpu > 2:
-                score += 8
-            if cpu > 8:
-                score += 15
-            if cpu > 20:
+            if cpu > 3:
+                score += 10
+            if cpu > 10:
                 score += 20
-
-            # Si tiene ventana grande o ruta de juego, considerar; o CPU/RAM alta
-            if score >= 30 or (has_win and large and mem > 200):
-                native_candidates.append({
-                    "name": name, "exe": exe, "pid": pid, "kind": "Juego nativo",
-                    "title": w["title"] if w else "", "cpu": cpu, "mem_mb": mem,
-                    "source": "native", "_score": score,
-                })
-        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            if score >= 60 or (w and mem > 100):
+                native.append((score, pid, name, exe, cpu, mem))
+        except Exception:
             continue
 
-    native_candidates.sort(key=lambda x: (x["_score"], x["mem_mb"]), reverse=True)
-    emu_candidates.sort(key=lambda x: (x["_score"], x["mem_mb"]), reverse=True)
+    if native:
+        native.sort(reverse=True)
+        _, pid, name, exe, cpu, mem = native[0]
+        return build_target(pid, name, exe, "Juego nativo", "", cpu, mem)
+    if emus:
+        emus.sort(reverse=True)
+        _, pid, name, exe, cpu, mem, fam = emus[0]
+        return build_target(pid, name, exe, f"Emulador ({fam})", "", cpu, mem)
+    return None
 
-    best_native = native_candidates[0] if native_candidates else None
-    best_emu = emu_candidates[0] if emu_candidates else None
 
-    if best_native and best_emu:
-        # Si el juego nativo tiene ventana grande o está en primer plano, gana sobre emulador en segundo plano
-        if best_native["_score"] >= best_emu["_score"]:
-            best = best_native
-        else:
-            # Penalizar emulador si es de fondo y hay juego nativo con puntuación decente
-            if best_native["_score"] >= 50 and best_emu["_score"] < 60:
-                best = best_native
-            else:
-                best = best_emu
-    elif best_native:
-        best = best_native
-    elif best_emu:
-        best = best_emu
-    else:
-        best = None
-
-    if best:
-        best.pop("_score", None)
-    return best
+def find_target_by_manual_exe(manual_exe: str):
+    if not manual_exe or not os.path.exists(manual_exe):
+        return None
+    base = os.path.basename(manual_exe).lower()
+    for p in psutil.process_iter(["pid", "name", "exe", "memory_info", "cpu_percent"]):
+        try:
+            if (p.info["exe"] or "").lower() == manual_exe.lower() or (p.info["name"] or "").lower() == base:
+                mem = (p.info["memory_info"].rss if p.info["memory_info"] else 0) / 1024**2
+                return build_target(
+                    p.info["pid"], p.info["name"], p.info["exe"],
+                    "Manual", "", p.info["cpu_percent"] or 0.0, mem
+                )
+        except Exception:
+            continue
+    return None
 
 
 # ---------------------------------------------------------------------------
-# Privilegios y RAM
+# Monitor en segundo plano (recuerda el último juego activo)
+# ---------------------------------------------------------------------------
+class GameMonitor(threading.Thread):
+    def __init__(self, manual_ref, target_ref, lock, stop_event, log_fn=None):
+        super().__init__(daemon=True)
+        self.manual_ref = manual_ref
+        self.target_ref = target_ref
+        self.lock = lock
+        self.stop_event = stop_event
+        self.log_fn = log_fn or (lambda m: None)
+        self.last_scan_time = 0.0
+        self.last_target_pid = None
+
+    def update_target(self, t, reason):
+        with self.lock:
+            old = self.target_ref.get("target")
+            self.target_ref["target"] = t
+            if t and (old is None or old.get("pid") != t.get("pid")):
+                self.log_fn(f"[MONITOR] Objetivo activo ({reason}): {t['name']} [{t['pid']}] ({t['kind']})")
+
+    def run(self):
+        # Primar cpu_percent
+        for p in psutil.process_iter(["pid"]):
+            try:
+                p.cpu_percent(None)
+            except Exception:
+                pass
+
+        while not self.stop_event.is_set():
+            try:
+                # 1. Manual tiene prioridad
+                manual = self.manual_ref.get("path")
+                if manual:
+                    t = find_target_by_manual_exe(manual)
+                    if t:
+                        self.update_target(t, "manual")
+                        time.sleep(0.8)
+                        continue
+
+                # 2. Ventana en primer plano
+                fg_pid, fg_name, fg_exe, fg_title = get_foreground_details()
+                now = time.time()
+
+                if fg_pid and is_self_window_pid(fg_pid):
+                    # Estamos en nuestra propia app: NO sobreescribir el último juego activo
+                    pass
+                elif fg_pid and fg_name:
+                    n_fg = norm_text(fg_name)
+                    # Si es explorer/taskmgr/navegador/IDE/etc., no sobreescribir si el último juego sigue vivo
+                    if any(ng in n_fg for ng in NON_GAME_FOREGROUND_NORM) and not any(
+                        p in n_fg for fam in EMULATOR_FAMILIES.values() for p in fam["frontend"] + fam["vm"]
+                    ):
+                        with self.lock:
+                            cur = self.target_ref.get("target")
+                        if cur and pid_alive(cur["pid"]):
+                            pass  # mantener último juego
+                        else:
+                            # Escaneo fallback periódico
+                            if now - self.last_scan_time > 2.0:
+                                self.last_scan_time = now
+                                t = fallback_scan_game()
+                                if t:
+                                    self.update_target(t, "fallback")
+                    else:
+                        t = resolve_target_from_foreground(fg_pid, fg_name, fg_exe, fg_title)
+                        if t:
+                            self.update_target(t, "primer plano")
+                        elif now - self.last_scan_time > 2.0:
+                            self.last_scan_time = now
+                            t = fallback_scan_game()
+                            if t:
+                                self.update_target(t, "fallback")
+                else:
+                    with self.lock:
+                        cur = self.target_ref.get("target")
+                    if cur and not pid_alive(cur["pid"]):
+                        self.update_target(None, "juego cerrado")
+                    if now - self.last_scan_time > 2.0:
+                        self.last_scan_time = now
+                        t = fallback_scan_game()
+                        if t:
+                            self.update_target(t, "fallback")
+
+                # 3. Si el último objetivo murió, limpiar
+                with self.lock:
+                    cur = self.target_ref.get("target")
+                if cur and not pid_alive(cur["pid"]):
+                    self.update_target(None, "juego cerrado")
+
+            except Exception:
+                pass
+            time.sleep(0.6)
+
+
+# ---------------------------------------------------------------------------
+# Privilegios / RAM / servicios / registro / GPU
 # ---------------------------------------------------------------------------
 def enable_privilege(priv_name: str) -> bool:
     try:
@@ -673,10 +825,11 @@ def optimize_ram(target_pid=None, log_fn=print):
     log_fn(f"[RAM] Antes: {vm_before.percent:.0f}% usado | Disponible: {before_mb:.0f} MB")
 
     ok, statuses = purge_standby_and_modified()
+    st_hex = [hex(s & 0xFFFFFFFF) for s in statuses]
     if ok:
-        log_fn(f"[RAM] Standby/Modified/WorkingSets purgados OK (status={statuses})")
+        log_fn(f"[RAM] Standby/Modified/WorkingSets purgados OK (status={st_hex})")
     else:
-        log_fn(f"[RAM] Purga devolvió status={statuses} (puede estar bloqueado por antivirus/360)")
+        log_fn(f"[RAM] Purga devolvió status={st_hex} (si falla, 360/antivirus o política bloquea la API)")
 
     try:
         enable_privilege("SeIncreaseQuotaPrivilege")
@@ -685,13 +838,13 @@ def optimize_ram(target_pid=None, log_fn=print):
         pass
 
     trimmed = 0
-    self_pid = os.getpid()
+    self_pids = get_self_family_pids()
     for proc in psutil.process_iter(["pid", "name", "memory_info"]):
         try:
             pid = proc.info["pid"]
             name = proc.info["name"] or ""
             n_name = norm_text(name)
-            if pid in (self_pid, target_pid):
+            if pid in self_pids or pid == target_pid:
                 continue
             if n_name in CORE_EXACT or n_name in DRIVER_EXACT or matches(name, ANTICHEAT_NORM):
                 continue
@@ -703,7 +856,7 @@ def optimize_ram(target_pid=None, log_fn=print):
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             continue
 
-    time.sleep(0.3)
+    time.sleep(0.25)
     vm_after = psutil.virtual_memory()
     after_mb = vm_after.available / 1024**2
     freed = max(0, after_mb - before_mb)
@@ -714,24 +867,20 @@ def optimize_ram(target_pid=None, log_fn=print):
     return int(freed)
 
 
-# ---------------------------------------------------------------------------
-# Servicios pesados (independiente del idioma)
-# ---------------------------------------------------------------------------
 def stop_heavy_services(state: dict, log_fn=print):
     stopped = state.setdefault("stopped_services", [])
     for svc_name in SERVICES_TO_STOP:
         try:
-            svc = psutil.win_service_get(svc_name)
-            if svc.status() != "running":
+            res_q = run_cmd(f"sc query {svc_name}")
+            if "RUNNING" not in res_q.stdout.upper():
                 continue
-            svc.stop()
-            try:
-                svc.wait(timeout=3)
-            except Exception:
-                pass
-            if svc_name not in stopped:
-                stopped.append(svc_name)
-            log_fn(f"[SERVICIO] Detenido temporalmente: {svc_name}")
+            run_cmd(f"sc stop {svc_name}", timeout=4)
+            time.sleep(0.15)
+            res_q2 = run_cmd(f"sc query {svc_name}")
+            if "RUNNING" not in res_q2.stdout.upper() or svc_name not in stopped:
+                if svc_name not in stopped:
+                    stopped.append(svc_name)
+                log_fn(f"[SERVICIO] Detenido temporalmente: {svc_name}")
         except Exception:
             continue
 
@@ -739,22 +888,13 @@ def stop_heavy_services(state: dict, log_fn=print):
 def start_heavy_services(state: dict, log_fn=print):
     for svc_name in list(state.get("stopped_services", [])):
         try:
-            svc = psutil.win_service_get(svc_name)
-            if svc.status() != "running":
-                svc.start()
-                try:
-                    svc.wait(timeout=3)
-                except Exception:
-                    pass
+            run_cmd(f"sc start {svc_name}", timeout=4)
             log_fn(f"[SERVICIO] Reiniciado: {svc_name}")
         except Exception:
             continue
     state["stopped_services"] = []
 
 
-# ---------------------------------------------------------------------------
-# Registro / Red / GPU / Energía
-# ---------------------------------------------------------------------------
 def load_reg_backup():
     return load_json(REG_BACKUP_FILE, {})
 
@@ -778,25 +918,6 @@ def set_reg_dword(root, subkey, name, value, backup, apply):
         try:
             with winreg.CreateKeyEx(root, subkey, 0, winreg.KEY_SET_VALUE) as k:
                 winreg.SetValueEx(k, name, 0, winreg.REG_DWORD, value)
-        except Exception as e:
-            print(f"[AVISO] Registro {name}: {e}")
-
-
-def set_reg_sz(root, subkey, name, value, backup, apply):
-    full_key = f"{int(root)}|{subkey}|{name}"
-    if full_key not in backup:
-        old = {"root": int(root), "subkey": subkey, "name": name, "exists": False, "value": None, "type": None}
-        try:
-            with winreg.OpenKey(root, subkey, 0, winreg.KEY_READ) as k:
-                v, t = winreg.QueryValueEx(k, name)
-                old.update({"exists": True, "value": v, "type": t})
-        except Exception:
-            pass
-        backup[full_key] = old
-    if apply:
-        try:
-            with winreg.CreateKeyEx(root, subkey, 0, winreg.KEY_SET_VALUE) as k:
-                winreg.SetValueEx(k, name, 0, winreg.REG_SZ, value)
         except Exception as e:
             print(f"[AVISO] Registro {name}: {e}")
 
@@ -829,7 +950,7 @@ def revert_registry(log_fn=print):
 
 
 def optimize_registry_and_network(backup, apply, log_fn=print):
-    log_fn("[REG] Red (Nagle/Throttling) + Memoria/Prioridad de CPU...")
+    log_fn("[REG] Red (Nagle/Throttling) + Memoria/Prioridad CPU...")
     profile_key = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile"
     set_reg_dword(winreg.HKEY_LOCAL_MACHINE, profile_key, "NetworkThrottlingIndex", 0xFFFFFFFF, backup, apply)
     set_reg_dword(winreg.HKEY_LOCAL_MACHINE, profile_key, "SystemResponsiveness", 10, backup, apply)
@@ -840,10 +961,7 @@ def optimize_registry_and_network(backup, apply, log_fn=print):
     )
     total_ram_gb = psutil.virtual_memory().total / 1024**3
     mem_key = r"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management"
-    if total_ram_gb >= 8:
-        set_reg_dword(winreg.HKEY_LOCAL_MACHINE, mem_key, "DisablePagingExecutive", 1, backup, apply)
-    else:
-        set_reg_dword(winreg.HKEY_LOCAL_MACHINE, mem_key, "DisablePagingExecutive", 0, backup, apply)
+    set_reg_dword(winreg.HKEY_LOCAL_MACHINE, mem_key, "DisablePagingExecutive", 1 if total_ram_gb >= 8 else 0, backup, apply)
     set_reg_dword(winreg.HKEY_LOCAL_MACHINE, mem_key, "LargeSystemCache", 0, backup, apply)
 
     ifaces_root = r"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces"
@@ -890,41 +1008,39 @@ def get_active_power_plan():
     return m.group(1) if m else None
 
 
-def optimize_gpu_and_power(target_exe, state, apply, log_fn=print):
+def optimize_gpu_and_power(target, state, apply, log_fn=print):
     log_fn("[GPU/ENERGÍA] Plan Alto rendimiento + Game DVR off + GPU dedicada...")
     current_plan = get_active_power_plan()
     if "original_power_plan" not in state and current_plan:
         state["original_power_plan"] = current_plan
 
     exes = set()
-    if target_exe:
-        exes.add(target_exe)
+    if target and target.get("exe"):
+        exes.add(target["exe"])
+    # Añadir exes de la familia del emulador objetivo o de emuladores activos
     for p in psutil.process_iter(["name", "exe"]):
         try:
             name = p.info["name"] or ""
-            if any(matches(name, pats) for pats in EMULATOR_NORM.values()) and p.info["exe"]:
-                exes.add(p.info["exe"])
+            exe = p.info["exe"] or ""
+            if not exe:
+                continue
+            if target and target.get("kind", "").startswith("Emulador"):
+                fam_name = target["kind"].replace("Emulador (", "").replace(")", "").split(" - ")[0]
+                fam = EMULATOR_FAMILIES.get(fam_name)
+                if fam and (matches(name, fam["vm"]) or matches(name, fam["frontend"]) or matches(name, fam["helpers"])):
+                    exes.add(exe)
+            elif target and target.get("kind") == "Juego nativo":
+                pass
         except Exception:
             continue
 
     if apply:
-        # SCHEME_MIN funciona en cualquier idioma; fallback a GUID estándar
         res = run_cmd(f"powercfg /setactive {HIGH_PERF_ALIAS}")
         if res.returncode != 0:
             run_cmd("powercfg /setactive 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c")
-
         set_reg_dword(winreg.HKEY_CURRENT_USER, r"System\GameConfigStore", "GameDVR_Enabled", 0, {}, True)
-        set_reg_dword(
-            winreg.HKEY_CURRENT_USER,
-            r"Software\Microsoft\Windows\CurrentVersion\GameDVR",
-            "AppCaptureEnabled", 0, {}, True,
-        )
-        set_reg_dword(
-            winreg.HKEY_CURRENT_USER,
-            r"Software\Microsoft\Windows\CurrentVersion\GameDVR",
-            "HistoricalCaptureEnabled", 0, {}, True,
-        )
-
+        set_reg_dword(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\GameDVR", "AppCaptureEnabled", 0, {}, True)
+        set_reg_dword(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\GameDVR", "HistoricalCaptureEnabled", 0, {}, True)
         gpu_key = r"Software\Microsoft\DirectX\UserGpuPreferences"
         for exe in exes:
             try:
@@ -939,22 +1055,19 @@ def optimize_gpu_and_power(target_exe, state, apply, log_fn=print):
 
 
 # ---------------------------------------------------------------------------
-# Protección estricta y cierre total de procesos
+# Protección y cierre real
 # ---------------------------------------------------------------------------
-def is_system32_exe(exe: str) -> bool:
+def is_windows_core_dir(exe: str) -> bool:
     low = (exe or "").lower()
     return (
         "\\windows\\system32\\" in low
         or "\\windows\\syswow64\\" in low
         or "\\windows\\systemapps\\" in low
+        or "\\windows\\winsxs\\" in low
     )
 
 
 def build_protection(target):
-    """
-    Devuelve (keep_pids, keep_dirs, keep_patterns, keep_launchers)
-    Protege solo el árbol del objetivo, su carpeta de instalación y lanzadores necesarios.
-    """
     keep_pids = set()
     keep_dirs = set()
     keep_patterns = []
@@ -963,80 +1076,169 @@ def build_protection(target):
     if not target:
         return keep_pids, keep_dirs, keep_patterns, launcher_patterns
 
-    # 1. PID objetivo + hijos + padre directo (si es bootloader/launcher del mismo emulador/juego)
+    # 1. PID objetivo + descendientes
     try:
         p = psutil.Process(target["pid"])
         keep_pids.add(p.pid)
         for c in p.children(recursive=True):
             keep_pids.add(c.pid)
-        try:
-            parent = p.parent()
-            if parent and parent.exe():
-                # Mantener padre solo si es el mismo ejecutable/emulador
-                if norm_text(parent.name()) in norm_text(p.name()) or matches(parent.name(), EMULATOR_EXCLUDE_NORM):
-                    keep_pids.add(parent.pid)
-        except Exception:
-            pass
     except Exception:
         pass
 
-    exe = target.get("exe")
-    low_exe = (exe or "").lower()
+    exe = target.get("exe") or ""
+    low_exe = exe.lower()
 
-    # 2. Carpeta de instalación
+    # 2. Carpeta exacta del juego/emulador
     if exe:
         try:
             exe_path = Path(exe).resolve()
-            keep_dirs.add(str(exe_path.parent).lower())
             parent = exe_path.parent
-            if any(k in str(parent).lower() for k in ("gameloop", "mumu", "bluestacks", "ldplayer")):
-                keep_dirs.add(str(parent).lower())
-                if parent.parent and any(
-                    k in str(parent.parent).lower() for k in ("gameloop", "mumu", "bluestacks", "ldplayer")
-                ):
-                    keep_dirs.add(str(parent.parent).lower())
+            keep_dirs.add(str(parent).lower())
+            # Si es emulador, proteger toda la carpeta de instalación de la familia
+            if target.get("kind", "").startswith("Emulador"):
+                fam_name = target["kind"].replace("Emulador (", "").replace(")", "").split(" - ")[0]
+                fam = EMULATOR_FAMILIES.get(fam_name)
+                if fam:
+                    # subir hasta carpeta con path_hints
+                    cur = parent
+                    for _ in range(4):
+                        s = str(cur).lower()
+                        if any(h in s for h in fam["path_hints"]):
+                            keep_dirs.add(s)
+                            break
+                        if cur.parent == cur:
+                            break
+                        cur = cur.parent
+                    keep_dirs.add(str(parent).lower())
         except Exception:
             pass
 
     # 3. Patrones del objetivo
-    if target.get("source") == "emulator":
-        for kind, pats in EMULATOR_NORM.items():
-            if kind in target.get("kind", ""):
-                keep_patterns.extend(pats)
-                break
-        # Todos los procesos de la carpeta del emulador quedan protegidos por keep_dirs
+    if target.get("kind", "").startswith("Emulador"):
+        fam_name = target["kind"].replace("Emulador (", "").replace(")", "").split(" - ")[0]
+        fam = EMULATOR_FAMILIES.get(fam_name)
+        if fam:
+            keep_patterns.extend(fam["vm"])
+            keep_patterns.extend(fam["frontend"])
+            keep_patterns.extend(fam["helpers"])
     else:
         base = os.path.basename(exe or target.get("name") or "").lower()
         if base:
             keep_patterns.append(norm_text(base))
 
-    # 4. Lanzadores necesarios según la ruta del juego
-    if "steamapps" in low_exe or "\\steam\\" in low_exe:
-        launcher_patterns.extend([norm_text(x) for x in ["steam.exe", "steamwebhelper.exe", "gameoverlayui.exe"]])
-    if "epic games" in low_exe:
-        launcher_patterns.extend([norm_text(x) for x in ["epicgameslauncher.exe", "epicwebhelper.exe"]])
-    if "riot games" in low_exe:
-        launcher_patterns.extend([norm_text(x) for x in ["riotclientservices.exe", "riotclientux.exe"]])
-    if "ea games" in low_exe or "origin games" in low_exe:
-        launcher_patterns.extend([norm_text(x) for x in ["origin.exe", "eadesktop.exe", "eabackgroundservice.exe"]])
-    if "ubisoft" in low_exe:
-        launcher_patterns.extend([norm_text(x) for x in ["ubisoftconnect.exe", "upc.exe"]])
-    if "gog galaxy" in low_exe:
-        launcher_patterns.extend([norm_text(x) for x in ["galaxyclient.exe"]])
-    if "xboxgames" in low_exe:
-        launcher_patterns.extend([norm_text(x) for x in ["xbox.exe", "gamingservices.exe"]])
+    # 4. Lanzadores necesarios según ruta del juego
+    for path_hints, proc_names in LAUNCHER_PROTECT_RULES:
+        if any(h in low_exe for h in path_hints):
+            launcher_patterns.extend([norm_text(x) for x in proc_names])
 
     return keep_pids, keep_dirs, keep_patterns, launcher_patterns
 
 
-def close_background_total(target, state, apply, aggressive_kill, kill_explorer, allow_stop_services, log_fn=print):
-    log_fn("[PROCESOS] Cierre total de fondo (se conserva solo juego + sistema + anti-cheat)...")
+def is_protected_process(pid, name, exe, target, keep_pids, keep_dirs, keep_patterns, launcher_patterns, kill_explorer, self_pids):
+    if pid in self_pids:
+        return True, "self"
+    if is_self_name(name):
+        return True, "self_name"
 
-    keep_pids, keep_dirs, keep_patterns, launcher_patterns = build_protection(target)
-    self_pid = os.getpid()
-    self_name_norm = norm_text(psutil.Process(self_pid).name())
+    n_name = norm_text(name)
+    low_exe = (exe or "").lower()
 
-    # Priorizar objetivo
+    # Objetivo y árbol
+    if pid in keep_pids:
+        return True, "target_pid"
+    if keep_patterns and matches(name, keep_patterns):
+        return True, "target_pattern"
+    if exe and any(low_exe.startswith(d) for d in keep_dirs):
+        return True, "target_dir"
+
+    # Lanzadores necesarios
+    if launcher_patterns and matches(name, launcher_patterns):
+        return True, "launcher"
+
+    # Núcleo / drivers / anti-cheat / seguridad
+    if n_name in CORE_EXACT or n_name in DRIVER_EXACT or matches(name, ANTICHEAT_NORM):
+        return True, "core_or_driver"
+
+    # Explorer
+    if n_name == norm_text("explorer.exe"):
+        if kill_explorer:
+            return False, "explorer_kill_requested"
+        return True, "explorer"
+
+    # 360 y seguridad de terceros: NO proteger por nombre para intentar cerrarlos, pero si bloquean se registrará
+    # Procesos dentro de Windows System32/SystemApps: proteger salvo lista explícita
+    if is_windows_core_dir(exe):
+        if matches(name, KILL_SYSTEM_BG_NORM):
+            return False, "system_bg_kill"
+        return True, "windows_core"
+
+    # Si no hay exe (acceso denegado) y es un nombre crítico desconocido, proteger
+    if not exe:
+        if n_name in CORE_EXACT or n_name in DRIVER_EXACT or matches(name, ANTICHEAT_NORM):
+            return True, "unknown_core"
+        # Si es un nombre conocido de app de fondo, permitir matar
+        if matches(name, KILL_APP_NORM) or matches(name, KILL_SYSTEM_BG_NORM):
+            return False, "known_bg"
+        # Desconocido con exe None: mejor no matar para no tumbar Windows
+        return True, "unknown_noexe"
+
+    return False, ""
+
+
+def kill_process_hard(pid: int, name: str, log_fn=print):
+    """Intenta cerrar un proceso. Devuelve (killed_ok, blocked)."""
+    # 1. psutil kill directo
+    try:
+        p = psutil.Process(pid)
+        p.kill()
+        time.sleep(0.03)
+        if not p.is_running():
+            log_fn(f"[CERRADO] [{pid}] {name}")
+            return True, False
+    except psutil.NoSuchProcess:
+        return True, False
+    except psutil.AccessDenied:
+        pass
+    except Exception:
+        pass
+
+    # 2. taskkill /F /T /PID
+    res = run_cmd(f'taskkill /F /T /PID {pid}')
+    time.sleep(0.05)
+    if not pid_alive(pid) or res.returncode == 0:
+        log_fn(f"[CERRADO taskkill] [{pid}] {name}")
+        return True, False
+
+    # 3. taskkill por imagen (solo si no es core/protegido)
+    if name and not is_self_name(name):
+        res2 = run_cmd(f'taskkill /F /T /IM "{name}"')
+        time.sleep(0.05)
+        if not pid_alive(pid) or res2.returncode == 0:
+            log_fn(f"[CERRADO taskkill/IM] [{pid}] {name}")
+            return True, False
+
+    # 4. Suspender + vaciar working set
+    try:
+        p = psutil.Process(pid)
+        p.suspend()
+        trim_process_working_set(pid)
+        log_fn(f"[SUSPENDIDO*] [{pid}] {name} (no se pudo cerrar; RAM recortada)")
+        return True, False
+    except Exception:
+        pass
+
+    log_fn(f"[BLOQUEADO] [{pid}] {name} (autoprotección/antivirus o permisos)")
+    return False, True
+
+
+def close_background_total(target, state, apply, aggressive, kill_explorer, allow_stop_services, log_fn=print):
+    log_fn("[PROCESOS] Iniciando cierre total de fondo...")
+
+    # 1. Detener servicios pesados primero para que no recrezcan
+    if apply and allow_stop_services:
+        stop_heavy_services(state, log_fn)
+
+    # 2. Priorizar objetivo
     if target:
         try:
             p = psutil.Process(target["pid"])
@@ -1049,140 +1251,107 @@ def close_background_total(target, state, apply, aggressive_kill, kill_explorer,
                     p.ionice(getattr(psutil, "IOPRIO_HIGH", 3))
                 except Exception:
                     pass
-                log_fn(f"[OBJETIVO] [{target['pid']}] {target['name']} -> HIGH + I/O HIGH ✅")
+                log_fn(f"[OBJETIVO] [{target['pid']}] {target['name']} -> HIGH ✅")
             else:
                 log_fn(f"-> Objetivo [{target['pid']}] {target['name']} -> HIGH")
         except Exception as e:
             log_fn(f"[AVISO] Objetivo: {e}")
 
-    killed = 0
-    blocked = 0
-    kept = 0
+    keep_pids, keep_dirs, keep_patterns, launcher_patterns = build_protection(target)
+    self_pids = get_self_family_pids()
 
-    # Snapshot para no iterar mientras matamos
-    procs = list(psutil.process_iter(["pid", "name", "exe", "memory_info"]))
-    for proc in procs:
-        try:
-            pid = proc.info["pid"]
-            name = proc.info["name"] or ""
-            exe = proc.info["exe"] or ""
-            n_name = norm_text(name)
-            low_exe = exe.lower()
+    total_killed = 0
+    total_blocked = 0
+    total_kept = 0
+    suspended_for_state = state.setdefault("suspended", [])
 
-            if pid == self_pid:
-                continue
-            # Bootloader de PyInstaller (mismo nombre)
-            if n_name == self_name_norm or n_name.startswith("pcgameramoptimizer"):
-                continue
+    if apply:
+        for pass_num in range(1, 4):
+            to_kill = []
+            kept_this_pass = 0
 
-            # 1. Whitelist del objetivo
-            if pid in keep_pids:
-                kept += 1
-                continue
-            if keep_patterns and matches(name, keep_patterns):
-                kept += 1
-                continue
-            if exe and any(low_exe.startswith(d) for d in keep_dirs):
-                kept += 1
-                continue
-            if launcher_patterns and matches(name, launcher_patterns):
-                log_fn(f"[PROTEGIDO] [{pid}] {name} (lanzador necesario para el juego)")
-                kept += 1
-                continue
-
-            # 2. Núcleo / drivers / anti-cheat
-            if n_name in CORE_EXACT or n_name in DRIVER_EXACT or matches(name, ANTICHEAT_NORM):
-                kept += 1
-                continue
-
-            # 3. Explorer (opcional)
-            if n_name == norm_text("explorer.exe"):
-                if kill_explorer and apply:
-                    try:
-                        proc.terminate()
-                        log_fn(f"[EXPLORER CERRADO] [{pid}] explorer.exe")
-                        killed += 1
-                    except Exception:
-                        pass
-                else:
-                    kept += 1
-                continue
-
-            # 4. Sistema32/SystemApps: por defecto mantener, salvo lista explícita de fondo
-            if is_system32_exe(exe):
-                if matches(name, KILL_SYSTEM_BG_NORM):
-                    pass  # se puede cerrar
-                else:
-                    kept += 1
-                    continue
-
-            # 5. Decidir si cerrar
-            should_kill = False
-            if aggressive_kill:
-                # Fuera de System32: cualquier proceso de usuario/app/launcher/bloatware se cierra
-                if not is_system32_exe(exe):
-                    should_kill = True
-                elif matches(name, KILL_SYSTEM_BG_NORM):
-                    should_kill = True
-            else:
-                # Modo conservador: solo lista conocida
-                if matches(name, KILL_APP_NORM):
-                    should_kill = True
-
-            # Si no es agresivo y no está en lista, mantener
-            if not should_kill and not matches(name, KILL_APP_NORM):
-                # Excepción: en agresivo queremos cerrar incluso apps desconocidas fuera de System32
-                if not aggressive_kill:
-                    kept += 1
-                    continue
-
-            if not apply:
-                log_fn(f"-> Se cerraría [{pid}] {name}")
-                continue
-
-            # Cerrar
-            try:
-                proc.terminate()
-            except psutil.AccessDenied:
+            for proc in psutil.process_iter(["pid", "name", "exe"]):
                 try:
-                    proc.suspend()
-                    trim_process_working_set(pid)
-                    suspended = state.setdefault("suspended", [])
-                    suspended.append({"pid": pid, "name": name, "create_time": proc.create_time()})
-                    log_fn(f"[SUSPENDIDO*] [{pid}] {name} (acceso denegado a cerrar)")
-                    killed += 1
-                except Exception:
-                    blocked += 1
-                    log_fn(f"[BLOQUEADO] [{pid}] {name} (protegido/autoprotección)")
-                continue
-            except Exception:
-                blocked += 1
-                continue
+                    pid = proc.info["pid"]
+                    name = proc.info["name"] or ""
+                    exe = proc.info["exe"] or ""
 
-            gone, alive = psutil.wait_procs([proc], timeout=0.15)
-            if alive:
-                for a in alive:
+                    if pid in self_pids or is_self_name(name):
+                        kept_this_pass += 1
+                        continue
+
+                    protected, reason = is_protected_process(
+                        pid, name, exe, target,
+                        keep_pids, keep_dirs, keep_patterns, launcher_patterns,
+                        kill_explorer, self_pids
+                    )
+                    if protected:
+                        kept_this_pass += 1
+                        continue
+
+                    # Modo no agresivo: solo cerrar lista conocida
+                    if not aggressive:
+                        if not matches(name, KILL_APP_NORM) and not matches(name, KILL_SYSTEM_BG_NORM):
+                            kept_this_pass += 1
+                            continue
+
+                    to_kill.append((pid, name))
+                except Exception:
+                    continue
+
+            total_kept = kept_this_pass
+            if not to_kill:
+                break
+
+            log_fn(f"[PASADA {pass_num}] Procesos a cerrar: {len(to_kill)}")
+            for pid, name in to_kill:
+                if not pid_alive(pid):
+                    continue
+                ok, blocked = kill_process_hard(pid, name, log_fn)
+                if ok:
+                    total_killed += 1
+                    # Si quedó suspendido, guardar en estado para restaurar
                     try:
-                        a.kill()
+                        p = psutil.Process(pid)
+                        if p.status() == psutil.STATUS_STOPPED:
+                            suspended_for_state.append({"pid": pid, "name": name})
                     except Exception:
                         pass
-            log_fn(f"[CERRADO] [{pid}] {name}")
-            killed += 1
+                elif blocked:
+                    total_blocked += 1
 
-        except (psutil.NoSuchProcess, psutil.AccessDenied):
-            continue
-
-    if apply and allow_stop_services:
-        stop_heavy_services(state, log_fn)
+            time.sleep(0.25)
+    else:
+        # Simulación
+        for proc in psutil.process_iter(["pid", "name", "exe"]):
+            try:
+                pid = proc.info["pid"]
+                name = proc.info["name"] or ""
+                exe = proc.info["exe"] or ""
+                if pid in self_pids or is_self_name(name):
+                    continue
+                protected, _ = is_protected_process(
+                    pid, name, exe, target,
+                    keep_pids, keep_dirs, keep_patterns, launcher_patterns,
+                    kill_explorer, self_pids
+                )
+                if protected:
+                    continue
+                if not aggressive:
+                    if not matches(name, KILL_APP_NORM) and not matches(name, KILL_SYSTEM_BG_NORM):
+                        continue
+                log_fn(f"-> Se cerraría [{pid}] {name}")
+            except Exception:
+                continue
 
     if apply:
         save_json(STATE_FILE, state)
 
-    log_fn(f"[OK] Cerrados: {killed} | Bloqueados: {blocked} | Protegidos/Sistema: {kept}")
-    if blocked > 0:
-        log_fn("⚠️ Algunos procesos no se cerraron (normalmente 360 Total Security u otro antivirus).")
-        log_fn("   Añade esta carpeta a exclusiones de 360 o desactiva su autoprotección temporalmente.")
-    return killed, blocked
+    log_fn(f"[OK] Cerrados: {total_killed} | Bloqueados: {total_blocked} | Protegidos/Sistema: {total_kept}")
+    if total_blocked > 0:
+        log_fn("⚠️ Si hay bloqueados, es casi seguro 360 Total Security u otro antivirus.")
+        log_fn("   Añade esta carpeta a exclusiones de 360 o desactiva temporalmente su autoprotección.")
+    return total_killed, total_blocked
 
 
 def restore_all(log_fn=print):
@@ -1190,15 +1359,14 @@ def restore_all(log_fn=print):
     if not state:
         log_fn("No hay estado guardado para restaurar.")
         return
-    log_fn("[RESTORE] Restaurando servicios y plan de energía...")
+    log_fn("[RESTORE] Restaurando servicios, plan de energía y procesos suspendidos...")
     start_heavy_services(state, log_fn)
 
-    # Reanudar procesos suspendidos (si los hubo)
     resumed = 0
     for item in state.get("suspended", []):
         try:
             p = psutil.Process(item["pid"])
-            if p.name().lower() == item["name"].lower():
+            if p.name().lower() == item["name"].lower() and p.status() == psutil.STATUS_STOPPED:
                 p.resume()
                 resumed += 1
         except Exception:
@@ -1208,11 +1376,18 @@ def restore_all(log_fn=print):
         run_cmd(f"powercfg /setactive {state['original_power_plan']}")
         log_fn("[OK] Plan de energía restaurado.")
 
+    if state.get("explorer_killed"):
+        try:
+            subprocess.Popen("explorer.exe", shell=True)
+            log_fn("[OK] Explorer reiniciado.")
+        except Exception:
+            pass
+
     try:
         STATE_FILE.unlink()
     except Exception:
         pass
-    log_fn(f"Restaurado. Procesos reanudados: {resumed}. (Las apps cerradas deben abrirse de nuevo).")
+    log_fn(f"Restaurado. Suspendidos reanudados: {resumed}. Las apps cerradas deben abrirse de nuevo.")
 
 
 # ---------------------------------------------------------------------------
@@ -1223,8 +1398,8 @@ def launch_gui():
     from tkinter import ttk, filedialog, scrolledtext
 
     root = tk.Tk()
-    root.title("PC Game & RAM Optimizer v7.0 — Universal")
-    root.geometry("880x740")
+    root.title("PC Game & RAM Optimizer v8.0 — Universal")
+    root.geometry("900x760")
     root.configure(bg="#121212")
     root.resizable(False, False)
 
@@ -1240,11 +1415,13 @@ def launch_gui():
     style.configure("TButton", font=("Segoe UI", 9, "bold"), padding=6)
     style.configure("TCheckbutton", background="#1e1e1e", foreground="#e0e0e0", font=("Segoe UI", 9))
 
-    manual_exe = {"path": None}
-    last_detected = {"target": None}
+    manual_ref = {"path": None}
+    target_ref = {"target": None}
+    lock = threading.Lock()
+    stop_event = threading.Event()
     refresh_job = {"id": None}
 
-    # Primar psutil cpu_percent para que la primera lectura no sea 0
+    # Primer pase para cpu_percent
     for _p in psutil.process_iter(["pid"]):
         try:
             _p.cpu_percent(None)
@@ -1253,7 +1430,7 @@ def launch_gui():
 
     header = ttk.Frame(root, padding=(16, 12, 16, 4))
     header.pack(fill="x")
-    ttk.Label(header, text="PC Game & RAM Optimizer v7.0 — Universal", style="Title.TLabel").pack(side="left")
+    ttk.Label(header, text="PC Game & RAM Optimizer v8.0 — Universal", style="Title.TLabel").pack(side="left")
     lbl_admin = ttk.Label(header, text="", style="TLabel")
     lbl_admin.pack(side="right")
 
@@ -1270,13 +1447,26 @@ def launch_gui():
     col_g = ttk.Frame(row_g, style="Card.TFrame")
     col_g.pack(side="left", fill="x", expand=True)
 
-    lbl_game_name = ttk.Label(col_g, text="Buscando juego en ejecución...", style="Game.TLabel")
+    lbl_game_name = ttk.Label(col_g, text="Detectando juego en ejecución...", style="Game.TLabel")
     lbl_game_name.pack(anchor="w")
-    lbl_game_info = ttk.Label(col_g, text="Abre tu juego/emulador; se detectará automáticamente.", style="Sub.TLabel")
+    lbl_game_info = ttk.Label(col_g, text="Abre tu juego nativo o emulador; el monitor lo recordará aunque hagas clic aquí.", style="Sub.TLabel")
     lbl_game_info.pack(anchor="w", pady=(2, 0))
 
-    ttk.Button(row_g, text="Seleccionar .exe", command=lambda: choose_manual()).pack(side="right", padx=(6, 0))
-    ttk.Button(row_g, text="Auto", command=lambda: reset_manual()).pack(side="right")
+    def choose_manual():
+        path = filedialog.askopenfilename(
+            title="Seleccionar ejecutable del juego",
+            filetypes=[("Ejecutables", "*.exe"), ("Todos", "*.*")],
+        )
+        if path:
+            manual_ref["path"] = path
+            log(f"[MANUAL] Ejecutable fijado: {path}")
+
+    def reset_manual():
+        manual_ref["path"] = None
+        log("[AUTO] Volviendo a detección automática por monitor.")
+
+    ttk.Button(row_g, text="Seleccionar .exe", command=choose_manual).pack(side="right", padx=(6, 0))
+    ttk.Button(row_g, text="Auto", command=reset_manual).pack(side="right")
 
     # --- Tarjeta RAM/Hardware ---
     card_ram = ttk.Frame(root, style="Card.TFrame", padding=14)
@@ -1308,17 +1498,17 @@ def launch_gui():
 
     ttk.Checkbutton(
         card_opts,
-        text="🔥 Modo Cierre Total: cerrar TODOS los procesos de usuario/fondo no esenciales (Chrome, VS Code, Teams, Epic, uTorrent, MySQL, SQL, MuMu/GameLoop inactivo, etc.)",
+        text="🔥 Modo Cierre Total: cerrar TODOS los procesos de fondo no esenciales (Chrome, Edge, VS Code, Teams, Epic, uTorrent, MySQL, SQL, MuMu/GameLoop inactivo, WebView2, Widgets, OneDrive, etc.)",
         variable=var_extreme,
     ).pack(anchor="w")
     ttk.Checkbutton(
         card_opts,
-        text="🧹 Optimizar RAM real (purgar Standby/Modified/WorkingSets + limpiar caché de archivos)",
+        text="🧹 Optimizar RAM real (purgar Standby/Modified/WorkingSets + vaciar caché de archivos)",
         variable=var_ram,
     ).pack(anchor="w")
     ttk.Checkbutton(
         card_opts,
-        text="⚙️ Detener servicios pesados (SysMain, WSearch, DiagTrack, MapsBroker, etc.)",
+        text="⚙️ Detener servicios pesados (SysMain, WSearch, DiagTrack, MapsBroker, RetailDemo, Fax)",
         variable=var_services,
     ).pack(anchor="w")
     ttk.Checkbutton(
@@ -1328,7 +1518,7 @@ def launch_gui():
     ).pack(anchor="w")
     ttk.Checkbutton(
         card_opts,
-        text="🖥️ Cerrar también Explorer/escritorio (avanzado; se reinicia al restaurar)",
+        text="🖥️ Cerrar también Explorer/escritorio (libera ~150MB extra; se reinicia al restaurar)",
         variable=var_explorer,
     ).pack(anchor="w")
     ttk.Checkbutton(
@@ -1378,21 +1568,6 @@ def launch_gui():
     def thread_run(fn):
         threading.Thread(target=fn, daemon=True).start()
 
-    def choose_manual():
-        path = filedialog.askopenfilename(
-            title="Seleccionar ejecutable del juego",
-            filetypes=[("Ejecutables", "*.exe"), ("Todos", "*.*")],
-        )
-        if path:
-            manual_exe["path"] = path
-            log(f"[MANUAL] Ejecutable fijado: {path}")
-            do_refresh_once()
-
-    def reset_manual():
-        manual_exe["path"] = None
-        log("[AUTO] Volviendo a detección automática.")
-        do_refresh_once()
-
     def pause_refresh():
         if refresh_job["id"]:
             try:
@@ -1428,7 +1603,7 @@ def launch_gui():
         if var_net.get():
             optimize_registry_and_network(backup, True, ui_log)
             save_reg_backup(backup)
-            optimize_gpu_and_power(target.get("exe") if target else None, state, True, ui_log)
+            optimize_gpu_and_power(target, state, True, ui_log)
 
         apply_dynamic_affinity(target)
 
@@ -1436,7 +1611,7 @@ def launch_gui():
             target=target,
             state=state,
             apply=True,
-            aggressive_kill=var_extreme.get(),
+            aggressive=var_extreme.get(),
             kill_explorer=var_explorer.get(),
             allow_stop_services=var_services.get(),
             log_fn=ui_log,
@@ -1449,31 +1624,39 @@ def launch_gui():
         if var_ram.get():
             target_pid = target.get("pid") if target else None
             optimize_ram(target_pid, ui_log)
+            # Segunda purga tras cerrar procesos
+            optimize_ram(target_pid, ui_log)
 
-        ui_log(f"✅ Listo. Cerrados: {killed} | Bloqueados: {blocked}.")
-        ui_log("Pulsa 'Restaurar servicios/plan' al terminar de jugar.")
-        root.after(0, resume_refresh)
+        ui_log(f"✅ Terminado. Cerrados: {killed} | Bloqueados: {blocked}.")
+        ui_log("Pulsa 'Restaurar servicios/plan' al acabar de jugar.")
+        root.after(0, refresh_ui_once)
 
     def start_optimize():
         pause_refresh()
-        target = last_detected["target"] or detect_active_target(manual_exe["path"])
+        with lock:
+            target = target_ref.get("target")
+        if not target and manual_ref["path"]:
+            target = find_target_by_manual_exe(manual_ref["path"])
         if not target:
-            log("[AVISO] No se detectó juego/emulador activo. Se cerrará el fondo y se limpiará RAM igualmente.")
+            target = fallback_scan_game()
+        if not target:
+            log("[AVISO] No hay juego/emulador activo. Se cerrará todo el fondo y se limpiará RAM igualmente.")
         else:
             log(f"[TARGET] {target['name']} ({target['kind']}) PID {target['pid']} | RAM {target['mem_mb']:.0f} MB")
         thread_run(lambda: do_optimize(target))
 
     def clean_ram_only():
         def worker():
-            target = last_detected["target"]
+            with lock:
+                target = target_ref.get("target")
             optimize_ram(target.get("pid") if target else None, ui_log)
-            root.after(0, do_refresh_once)
+            root.after(0, refresh_ui_once)
         thread_run(worker)
 
     def do_restore():
         def worker():
             restore_all(ui_log)
-            root.after(0, do_refresh_once)
+            root.after(0, refresh_ui_once)
         thread_run(worker)
 
     def do_revert_reg():
@@ -1485,7 +1668,7 @@ def launch_gui():
         else:
             lbl_admin.configure(text="Sin permisos admin ❌", foreground="#ff5252")
 
-    def do_refresh_once():
+    def refresh_ui_once():
         pause_refresh()
         vm = psutil.virtual_memory()
         used_gb = vm.used / 1024**3
@@ -1496,23 +1679,29 @@ def launch_gui():
         lbl_ram_free.configure(text=f"Disponible: {avail_gb:.1f} GB")
         bar_ram["value"] = pct_used
 
-        target = detect_active_target(manual_exe["path"])
-        last_detected["target"] = target
+        with lock:
+            target = target_ref.get("target")
 
         if target:
             lbl_dot.configure(fg="#00e676")
             lbl_game_name.configure(text=f"{target['name']}")
             prio_txt = ""
+            cpu_txt = ""
             try:
-                prio_val = psutil.Process(target["pid"]).nice()
+                proc = psutil.Process(target["pid"])
+                prio_val = proc.nice()
                 prio_txt = PRIORITY_CLASS_NAMES.get(prio_val, str(prio_val))
+                cpu_txt = f"  |  CPU: {proc.cpu_percent(interval=None):.1f}%"
+                target["mem_mb"] = proc.memory_info().rss / 1024**2
             except Exception:
                 pass
-            extra = f"Tipo: {target['kind']}  |  PID: {target['pid']}  |  RAM: {target['mem_mb']:.0f} MB"
+            extra = f"Tipo: {target['kind']}  |  PID: {target['pid']}  |  RAM: {target.get('mem_mb', 0):.0f} MB"
             if prio_txt:
                 extra += f"  |  Prioridad: {prio_txt}"
+            if cpu_txt:
+                extra += cpu_txt
             if target.get("title"):
-                extra += f"  |  {target['title'][:45]}"
+                extra += f"  |  {target['title'][:40]}"
             lbl_game_info.configure(text=extra)
         else:
             lbl_dot.configure(fg="#616161")
@@ -1520,11 +1709,7 @@ def launch_gui():
             lbl_game_info.configure(text="Abre tu juego/emulador o pulsa 'Seleccionar .exe'.")
 
         update_admin_label()
-        refresh_job["id"] = root.after(3000, do_refresh_once)
-
-    def resume_refresh():
-        pause_refresh()
-        do_refresh_once()
+        refresh_job["id"] = root.after(1000, refresh_ui_once)
 
     def load_hw_async():
         def worker():
@@ -1537,12 +1722,22 @@ def launch_gui():
             root.after(0, update)
         threading.Thread(target=worker, daemon=True).start()
 
-    log("Bienvenido v7.0 Universal.")
-    log("Detecta automáticamente juegos nativos de PC y emuladores (GameLoop, MuMu, BlueStacks, LDPlayer).")
-    log("En Modo Cierre Total se cierran todas las apps de fondo fuera de System32 y se conserva el juego + anti-cheat + lanzadores necesarios.")
-    log("Si usas 360 Total Security, añade esta carpeta a exclusiones o desactiva su autoprotección.")
+    # Iniciar monitor en segundo plano
+    monitor = GameMonitor(manual_ref, target_ref, lock, stop_event, ui_log)
+    monitor.start()
+
+    def on_close():
+        stop_event.set()
+        root.destroy()
+
+    root.protocol("WM_DELETE_WINDOW", on_close)
+
+    log("Bienvenido v8.0 Universal.")
+    log("Monitor activo: recuerda el juego aunque hagas clic en esta ventana. Ya no se confunde con MuMu/GameLoop en segundo plano.")
+    log("Modo Cierre Total: cierra todos los procesos de usuario/fondo fuera de Windows/anti-cheat/juego y hace 3 pasadas con taskkill.")
+    log("Si usas 360 Total Security, añade esta carpeta a exclusiones o desactiva su autoprotección para que no bloquee el cierre.")
     load_hw_async()
-    do_refresh_once()
+    refresh_ui_once()
     root.mainloop()
 
 
