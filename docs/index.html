@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PC Game & RAM Optimizer — Optimiza cualquier PC para juegos y emuladores</title>
+  <meta name="description" content="Optimizador universal y ban-safe para juegos nativos de PC y emuladores Android (GameLoop, MuMu, BlueStacks, LDPlayer). Cierra procesos de fondo, purga RAM real y prioriza tu juego." />
+  <style>
+    :root {
+      --bg: #0d0f12;
+      --bg-card: #161a20;
+      --bg-card-2: #1d232b;
+      --border: #2a323d;
+      --text: #e6edf3;
+      --muted: #9aa7b5;
+      --green: #00c853;
+      --green-hi: #00e676;
+      --cyan: #4fc3f7;
+      --danger: #ff5252;
+      --amber: #ffb74d;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: radial-gradient(1200px 600px at 70% -10%, rgba(79, 195, 247, 0.12), transparent 60%),
+                  radial-gradient(900px 500px at 10% 10%, rgba(0, 200, 83, 0.10), transparent 55%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      width: min(1120px, 92%);
+      margin: 0 auto;
+    }
+
+    /* NAV */
+    header.nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      background: rgba(13, 15, 18, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: var(--text);
+    }
+    .brand .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 14px var(--green);
+    }
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 0.94rem;
+    }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      text-decoration: none !important;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--green), var(--green-hi));
+      color: #001b0c;
+      box-shadow: 0 8px 24px rgba(0, 230, 118, 0.28);
+    }
+    .btn-primary:hover { box-shadow: 0 10px 30px rgba(0, 230, 118, 0.42); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.07); }
+
+    /* HERO */
+    .hero {
+      padding: 70px 0 50px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+    }
+    .badge.green { color: var(--green-hi); border-color: rgba(0, 230, 118, 0.35); background: rgba(0, 230, 118, 0.08); }
+    .badge.cyan { color: var(--cyan); border-color: rgba(79, 195, 247, 0.35); background: rgba(79, 195, 247, 0.08); }
+    .badge.amber { color: var(--amber); border-color: rgba(255, 183, 77, 0.35); background: rgba(255, 183, 77, 0.08); }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      line-height: 1.12;
+      letter-spacing: -0.5px;
+      margin-bottom: 16px;
+    }
+    h1 span { color: var(--green-hi); }
+
+    .lead {
+      color: var(--muted);
+      font-size: 1.06rem;
+      max-width: 60ch;
+      margin-bottom: 26px;
+    }
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .hero-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* MOCK CARD */
+    .mock {
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .mock::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      background: radial-gradient(400px 200px at 80% 0%, rgba(0, 230, 118, 0.16), transparent 60%);
+      pointer-events: none;
+    }
+    .mock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .mock-dots { display: flex; gap: 6px; }
+    .mock-dots span { width: 10px; height: 10px; border-radius: 50%; background: #2b3440; }
+    .mock-dots span:nth-child(1) { background: #ff5f56; }
+    .mock-dots span:nth-child(2) { background: #ffbd2e; }
+    .mock-dots span:nth-child(3) { background: #27c93f; }
+
+    .game-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .pulse {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--green-hi);
+      box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.6);
+      animation: pulse 1.6s infinite;
+      flex-shrink: 0;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.6); }
+      70% { box-shadow: 0 0 0 10px rgba(0, 230, 118, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 230, 118, 0); }
+    }
+    .game-name { font-weight: 700; font-size: 0.98rem; }
+    .game-meta { font-size: 0.8rem; color: var(--muted); }
+
+    .ram-box {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .ram-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+    .ram-top strong { color: var(--green-hi); }
+    .bar {
+      height: 10px;
+      background: #0b0e12;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar > i {
+      display: block;
+      height: 100%;
+      width: 73%;
+      background: linear-gradient(90deg, var(--cyan), var(--green-hi));
+      border-radius: 999px;
+      transition: width 1.2s ease;
+    }
+
+    .mock-btn {
+      width: 100%;
+      text-align: center;
+      padding: 12px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--green), var(--green-hi));
+      color: #001b0c;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.2px;
+      box-shadow: 0 8px 24px rgba(0, 230, 118, 0.25);
+    }
+
+    .mini-log {
+      margin-top: 12px;
+      background: #0a0c0f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: Consolas, ui-monospace, monospace;
+      font-size: 0.78rem;
+      color: #a9b4c0;
+      height: 92px;
+      overflow: hidden;
+    }
+    .mini-log p { margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-log .ok { color: var(--green-hi); }
+    .mini-log .warn { color: var(--amber); }
+    .mini-log .kill { color: #ff8a80; }
+
+    /* SECTIONS */
+    section { padding: 46px 0; }
+    .section-title {
+      font-size: 1.55rem;
+      margin-bottom: 8px;
+      letter-spacing: -0.2px;
+    }
+    .section-sub {
+      color: var(--muted);
+      margin-bottom: 26px;
+      max-width: 70ch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+    .card h3 {
+      font-size: 1.02rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p, .card li {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .card ul { padding-left: 18px; display: grid; gap: 5px; margin-top: 6px; }
+
+    .icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 230, 118, 0.1);
+      border: 1px solid rgba(0, 230, 118, 0.25);
+      font-size: 1rem;
+    }
+    .icon-box.cyan { background: rgba(79, 195, 247, 0.1); border-color: rgba(79, 195, 247, 0.25); }
+    .icon-box.amber { background: rgba(255, 183, 77, 0.1); border-color: rgba(255, 183, 77, 0.25); }
+    .icon-box.red { background: rgba(255, 82, 82, 0.1); border-color: rgba(255, 82, 82, 0.25); }
+
+    /* SPLIT CLOSE / PROTECT */
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .split .card.kill { border-color: rgba(255, 82, 82, 0.25); }
+    .split .card.protect { border-color: rgba(0, 230, 118, 0.25); }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .pill {
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* STEPS */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #001b0c;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    /* FAQ */
+    details.faq {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    details.faq summary {
+      cursor: pointer;
+      font-weight: 700;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+    details.faq summary::-webkit-details-marker { display: none; }
+    details.faq summary::after {
+      content: "+";
+      color: var(--green-hi);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    details.faq[open] summary::after { content: "–"; }
+    details.faq p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    /* CTA BANNER */
+    .banner {
+      background: linear-gradient(135deg, rgba(0, 200, 83, 0.14), rgba(79, 195, 247, 0.10));
+      border: 1px solid rgba(0, 230, 118, 0.3);
+      border-radius: 18px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .banner h2 { font-size: 1.6rem; margin-bottom: 8px; }
+    .banner p { color: var(--muted); margin-bottom: 18px; }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 0 40px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 920px) {
+      .hero-grid, .grid-3, .grid-2, .split, .steps {
+        grid-template-columns: 1fr;
+      }
+      .hero { padding-top: 42px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <span class="dot"></span>
+        PC Game &amp; RAM Optimizer
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Características</a>
+        <a href="#protege">Qué hace</a>
+        <a href="#uso">Cómo usar</a>
+        <a href="#faq">FAQ</a>
+        <a class="btn btn-ghost" href="https://github.com/TU_USUARIO/pc-game-ram-optimizer" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-primary" href="https://github.com/TU_USUARIO/pc-game-ram-optimizer/releases/latest" target="_blank" rel="noopener">Descargar .exe</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="badges">
+            <span class="badge green">Ban-Safe</span>
+            <span class="badge cyan">Windows 10 / 11 x64</span>
+            <span class="badge">Juegos nativos + Emuladores</span>
+            <span class="badge amber">RAM real + Cierre de fondo</span>
+          </div>
+          <h1>Libera tu PC y juega sin <span>tirones</span> en cualquier juego o emulador</h1>
+          <p class="lead">
+            <strong>PC Game &amp; RAM Optimizer</strong> detecta automáticamente el juego o emulador activo
+            (GameLoop, MuMu, BlueStacks, LDPlayer, Steam, Epic, Riot, etc.), cierra los procesos de fondo
+            que consumen CPU/RAM/disco, purga la memoria Standby y prioriza tu juego con GPU dedicada y plan de energía.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/TU_USUARIO/pc-game-ram-optimizer/releases/latest" target="_blank" rel="noopener">
+              ⬇️ Descargar última versión (.exe)
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/TU_USUARIO/pc-game-ram-optimizer" target="_blank" rel="noopener">
+              📦 Ver código en GitHub
+            </a>
+          </div>
+          <p class="hero-note">
+            Licencia MIT · No inyecta memoria ni modifica archivos del juego · Requiere ejecutar como Administrador para aplicar cambios.
+          </p>
+        </div>
+
+        <!-- MOCK UI -->
+        <div class="mock" aria-hidden="true">
+          <div class="mock-header">
+            <div class="mock-dots"><span></span><span></span><span></span></div>
+            <span>PC Game &amp; RAM Optimizer v8.0</span>
+          </div>
+
+          <div class="game-row">
+            <span class="pulse"></span>
+            <div>
+              <div class="game-name" id="mock-game-name">GLAXBox Headless Frontend.exe</div>
+              <div class="game-meta" id="mock-game-meta">Emulador (GameLoop / CODM) · PID 15720 · Prioridad: HIGH</div>
+            </div>
+          </div>
+
+          <div class="ram-box">
+            <div class="ram-top">
+              <span>RAM: <span id="mock-ram-used">11.8 GB / 16.0 GB (74%)</span></span>
+              <strong id="mock-ram-free">Disponible: 4.1 GB</strong>
+            </div>
+            <div class="bar"><i id="mock-bar"></i></div>
+          </div>
+
+          <div class="mock-btn">⚡ CERRAR FONDO Y OPTIMIZAR JUEGO + RAM</div>
+
+          <div class="mini-log" id="mini-log">
+            <p>[MONITOR] Objetivo activo: GLAXBox Headless Frontend.exe</p>
+            <p class="kill">[CERRADO] [4812] chrome.exe</p>
+            <p class="kill">[CERRADO] [9204] mysqld.exe</p>
+            <p class="ok">[RAM] Standby/Modified purgados OK</p>
+            <p class="ok">[RAM] Liberados: 1420 MB</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features">
+      <div class="container">
+        <h2 class="section-title">Pensado para cualquier PC y cualquier juego</h2>
+        <p class="section-sub">
+          Sin ajustes escritos a fuego para un hardware concreto: detecta CPU, RAM y GPU dinámicamente.
+        </p>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3><span class="icon-box">🎯</span> Detección automática real</h3>
+            <p>Monitor en segundo plano que recuerda el juego activo aunque hagas clic en el optimizador o alt-tab a otra ventana. Prioriza juegos nativos y evita confundirse con emuladores inactivos de fondo.</p>
+          </div>
+
+          <div class="card">
+            <h3><span class="icon-box cyan">🧹</span> Purga real de RAM</h3>
+            <p>Vacía Standby List, Low Priority Standby, Modified Page List y Working Sets de fondo usando APIs nativas de Windows, además de limpiar la caché de archivos del sistema.</p>
+          </div>
+
+          <div class="card">
+            <h3><span class="icon-box amber">🔥</span> Modo Cierre Total</h3>
+            <p>Cierra Chrome, Edge, VS Code, Teams, Epic, uTorrent, MySQL, SQL Server, Docker, OneDrive, Widgets, WebView2 y backends de emuladores inactivos en 3 pasadas con <code>taskkill</code>.</p>
+          </div>
+
+          <div class="card">
+            <h3><span class="icon-box">🛡️</span> 100% Ban-Safe</h3>
+            <p>No inyecta código, no toca la memoria del juego ni modifica anti-cheats. Protege EAC, BattlEye, Vanguard, ACE/Tencent Protect, XignCode, GameGuard, FACEIT, ESEA, Denuvo y Ricochet.</p>
+          </div>
+
+          <div class="card">
+            <h3><span class="icon-box cyan">🖥️</span> GPU dedicada + Energía</h3>
+            <p>Fuerza <code>GpuPreference=2</code> para usar tu GPU dedicada (AMD/NVIDIA/Intel), activa plan Alto Rendimiento con <code>SCHEME_MIN</code> (cualquier idioma) y desactiva Game DVR.</p>
+          </div>
+
+          <div class="card">
+            <h3><span class="icon-box amber">🌐</span> Red y latencia</h3>
+            <p>Deshabilita Nagle, ajusta NetworkThrottlingIndex y SystemResponsiveness, aplica <code>Win32PrioritySeparation=38</code> y hace <code>ipconfig /flushdns</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUÉ CIERRA / QUÉ PROTEGE -->
+    <section id="protege">
+      <div class="container">
+        <h2 class="section-title">Qué cierra y qué protege</h2>
+        <p class="section-sub">
+          En Modo Cierre Total solo se conserva el juego objetivo, su lanzador necesario (Steam/Epic/Riot/EA/Ubisoft/GOG/Xbox/Battle.net) y los componentes críticos de Windows.
+        </p>
+
+        <div class="split">
+          <div class="card kill">
+            <h3><span class="icon-box red">✖</span> Se cierra / suspende durante la partida</h3>
+            <div class="pill-list">
+              <span class="pill">Chrome / Edge / Firefox</span>
+              <span class="pill">VS Code / PyCharm</span>
+              <span class="pill">Teams / Discord / WhatsApp</span>
+              <span class="pill">Epic / Steam / Riot (si no es el objetivo)</span>
+              <span class="pill">uTorrent / qBittorrent</span>
+              <span class="pill">MySQL / SQL Server / Apache</span>
+              <span class="pill">Docker</span>
+              <span class="pill">OneDrive</span>
+              <span class="pill">Widgets / SearchHost</span>
+              <span class="pill">WebView2</span>
+              <span class="pill">MuMu / GameLoop inactivo</span>
+            </div>
+          </div>
+
+          <div class="card protect">
+            <h3><span class="icon-box">✔</span> Se protege siempre</h3>
+            <div class="pill-list">
+              <span class="pill">System / svchost / dwm / lsass</span>
+              <span class="pill">Drivers AMD / NVIDIA / Intel</span>
+              <span class="pill">Audio (audiodg / Realtek)</span>
+              <span class="pill">Anti-cheats (EAC, BattlEye, Vanguard…)</span>
+              <span class="pill">GameInput / Xbox (si el juego lo requiere)</span>
+              <span class="pill">Lanzador del juego objetivo</span>
+              <span class="pill">El juego y su árbol de procesos</span>
+              <span class="pill">Explorer (opcional cerrarlo)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CÓMO USAR -->
+    <section id="uso">
+      <div class="container">
+        <h2 class="section-title">Cómo usarlo en 3 pasos</h2>
+        <p class="section-sub">No requiere instalación. Descarga el <code>.exe</code>, ejecútalo como Administrador y pulsa un botón.</p>
+
+        <div class="steps">
+          <div class="card">
+            <div class="step-num">1</div>
+            <h3>Abre tu juego o emulador</h3>
+            <p>Inicia tu juego nativo de PC o abre GameLoop / MuMu / BlueStacks / LDPlayer con el juego cargado.</p>
+          </div>
+          <div class="card">
+            <div class="step-num">2</div>
+            <h3>Ejecuta el optimizador</h3>
+            <p>Abre <code>PC_Game_RAM_Optimizer_v8.exe</code>, acepta el UAC y verifica que detectó el juego correcto en la tarjeta superior.</p>
+          </div>
+          <div class="card">
+            <div class="step-num">3</div>
+            <h3>Pulsa Optimizar</h3>
+            <p>Haz clic en <strong>⚡ CERRAR FONDO Y OPTIMIZAR JUEGO + RAM</strong>. Al terminar de jugar, pulsa <strong>Restaurar servicios/plan</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="container">
+        <h2 class="section-title">Preguntas frecuentes</h2>
+        <p class="section-sub">Lo que suele preguntar la comunidad antes de usarlo.</p>
+
+        <details class="faq">
+          <summary>¿Es seguro para mi cuenta? ¿Puede causar ban?</summary>
+          <p>
+            No modifica archivos del juego, no inyecta memoria ni interactúa con anti-cheats. Solo gestiona procesos de Windows,
+            plan de energía, preferencia de GPU y claves de registro estándar. Aun así, úsalo bajo tu responsabilidad y evita
+            combinarlo con hacks o modificadores de juego.
+          </p>
+        </details>
+
+        <details class="faq">
+          <summary>¿Funciona en cualquier PC?</summary>
+          <p>
+            Sí, en Windows 10/11 de 64 bits. Detecta núcleos/hilos de CPU, RAM total y GPU automáticamente. Ajusta la afinidad de CPU
+            solo si marcas la opción (y si tu CPU tiene ≥ 4 hilos). El plan de energía usa <code>SCHEME_MIN</code>, que funciona en cualquier idioma.
+          </p>
+        </details>
+
+        <details class="faq">
+          <summary>¿Por qué 360 Total Security bloquea algunos procesos?</summary>
+          <p>
+            Los antivirus con autoprotección impiden que procesos externos los cierren o purguen la Standby List.
+            Añade la carpeta del optimizador a exclusiones de 360 o desactiva temporalmente su autoprotección mientras juegas.
+            El log mostrará <code>[BLOQUEADO]</code> si eso ocurre.
+          </p>
+        </details>
+
+        <details class="faq">
+          <summary>¿Cierra mis apps sin guardar?</summary>
+          <p>
+            En <strong>Modo Cierre Total</strong> sí: se cierran Chrome, VS Code, Teams, etc., para liberar toda la RAM/CPU posible.
+            Guarda tu trabajo antes de pulsar el botón. Si no quieres que se cierren, desmarca esa casilla y usa el modo conservador.
+          </p>
+        </details>
+
+        <details class="faq">
+          <summary>¿Por qué antes detectaba siempre MuMu y no mi juego?</summary>
+          <p>
+            Las versiones v1–v6 priorizaban procesos de emulador por CPU/RAM de fondo y, al hacer clic en la ventana del optimizador,
+            el juego pasaba a segundo plano. La v8 usa un monitor en segundo plano que recuerda el último juego activo y prioriza la ventana
+            en primer plano o las ventanas grandes visibles.
+          </p>
+        </details>
+
+        <details class="faq">
+          <summary>¿Puedo compilarlo yo mismo?</summary>
+          <p>
+            Sí. Clona el repo, instala <code>psutil</code> y <code>pyinstaller</code> y ejecuta:
+            <br><br>
+            <code>python -m PyInstaller --onefile --uac-admin --windowed --name PC_Game_RAM_Optimizer_v8 game_ram_optimizer_gui.py</code>
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <!-- CTA FINAL -->
+    <section>
+      <div class="container">
+        <div class="banner">
+          <h2>¿Listo para probarlo en tu PC?</h2>
+          <p>Descarga la última versión desde GitHub Releases o revisa el código fuente y contribuye.</p>
+          <div class="cta-row" style="justify-content:center;">
+            <a class="btn btn-primary" href="https://github.com/TU_USUARIO/pc-game-ram-optimizer/releases/latest" target="_blank" rel="noopener">
+              ⬇️ Descargar .exe
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/TU_USUARIO/pc-game-ram-optimizer" target="_blank" rel="noopener">
+              ⭐ Ver repositorio
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2025 PC Game &amp; RAM Optimizer · MIT License</span>
+      <span>No afiliado a Tencent, NetEase, Valve, Epic Games ni otros desarrolladores.</span>
+    </div>
+  </footer>
+
+  <!-- JS ligero: simulación visual y rotación de juegos -->
+  <script>
+    const games = [
+      {
+        name: "GLAXBox Headless Frontend.exe",
+        meta: "Emulador (GameLoop / CODM) · PID 15720 · Prioridad: HIGH",
+        ramUsed: "11.8 GB / 16.0 GB (74%)",
+        ramFree: "Disponible: 4.1 GB",
+        bar: "74%",
+        logs: [
+          '[MONITOR] Objetivo activo: GLAXBox Headless Frontend.exe',
+          '[CERRADO] [4812] chrome.exe',
+          '[CERRADO] [9204] mysqld.exe',
+          '[RAM] Standby/Modified purgados OK',
+          '[RAM] Liberados: 1420 MB'
+        ]
+      },
+      {
+        name: "Cyberpunk2077.exe",
+        meta: "Juego nativo · PID 8940 · Prioridad: HIGH · GPU dedicada",
+        ramUsed: "9.6 GB / 16.0 GB (60%)",
+        ramFree: "Disponible: 6.4 GB",
+        bar: "60%",
+        logs: [
+          '[MONITOR] Objetivo activo: Cyberpunk2077.exe',
+          '[CERRADO] [7312] msedge.exe',
+          '[CERRADO] [2290] Code.exe',
+          '[SERVICIO] Detenido temporalmente: SysMain',
+          '[RAM] Liberados: 2105 MB'
+        ]
+      },
+      {
+        name: "MuMu Android Device",
+        meta: "Emulador (MuMu Player) · PID 12044 · Prioridad: HIGH",
+        ramUsed: "10.4 GB / 16.0 GB (65%)",
+        ramFree: "Disponible: 5.6 GB",
+        bar: "65%",
+        logs: [
+          '[MONITOR] Objetivo activo: MuMu Android Device',
+          '[CERRADO] [5104] TeamViewer.exe',
+          '[CERRADO] [1888] uTorrent.exe',
+          '[OBJETIVO] Prioridad HIGH aplicada',
+          '[RAM] Liberados: 1680 MB'
+        ]
+      }
+    ];
+
+    let idx = 0;
+
+    function renderMock(g) {
+      document.getElementById("mock-game-name").textContent = g.name;
+      document.getElementById("mock-game-meta").textContent = g.meta;
+      document.getElementById("mock-ram-used").textContent = g.ramUsed;
+      document.getElementById("mock-ram-free").textContent = g.ramFree;
+      document.getElementById("mock-bar").style.width = g.bar;
+
+      const logBox = document.getElementById("mini-log");
+      logBox.innerHTML = g.logs.map(line => {
+        let cls = "";
+        if (line.includes("[CERRADO]") || line.includes("[SUSPENDIDO")) cls = "kill";
+        else if (line.includes("[RAM]") || line.includes("[OBJETIVO]")) cls = "ok";
+        else if (line.includes("[SERVICIO]")) cls = "warn";
+        return `<p class="${cls}">${line}</p>`;
+      }).join("");
+    }
+
+    renderMock(games[0]);
+    setInterval(() => {
+      idx = (idx + 1) % games.length;
+      renderMock(games[idx]);
+    }, 4200);
+  </script>
+</body>
+</html>
